@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started with Jupyter and Julia</title>
+<meta name="author" content="Chris Winstead">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+<p class="book"><a href="index.html">Microelectronics</a></p>
+<nav aria-label="Chapters">
+<ul>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="opamps.html">2. Operational Amplifier Circuits</a></li>
+<li><a href="diodes.html">3. Diodes</a></li>
+<li><a href="memristors.html">4. Memristors</a></li>
+<li><a href="mosfets.html">5. MOSFETs</a></li>
+<li><a href="bjts.html">6. Bipolar Junction Transistors</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<h1>Getting started with Jupyter and Julia</h1>
+<nav class="toc" aria-label="On this page">
+<h2>On this page</h2>
+<ul>
+<li><a href="#notebooks" id="toc-notebooks">Notebooks</a></li>
+<li><a href="#arithmetic" id="toc-arithmetic">Arithmetic</a></li>
+<li><a href="#variables" id="toc-variables">Variables</a></li>
+<li><a href="#units" id="toc-units">Units</a></li>
+<li><a href="#your-own-functions" id="toc-your-own-functions">Your own
+functions</a></li>
+<li><a href="#showing-several-results"
+id="toc-showing-several-results">Showing several results</a></li>
+<li><a href="#answering-a-homework-problem"
+id="toc-answering-a-homework-problem">Answering a homework
+problem</a></li>
+<li><a href="#when-something-goes-wrong"
+id="toc-when-something-goes-wrong">When something goes wrong</a></li>
+<li><a href="#learn-more" id="toc-learn-more">Learn more</a></li>
+</ul>
+</nav>
+<p>This page covers what you need for the homework: how a notebook
+works, and how to do calculations with units in Julia. To follow along,
+start a new Julia notebook in Jupyter, type each example into a cell,
+and run it. Each example is in a box, with its result below on a gray
+background.</p>
+<h2 id="notebooks">Notebooks</h2>
+<p>A notebook is a page made of <strong>cells</strong>. Some hold text,
+and some hold code. When you run a code cell, its result appears just
+below it.</p>
+<ul>
+<li><strong>Run a cell:</strong> click in it, then press
+Shift+Enter.</li>
+<li><strong>Add a cell:</strong> use the + button in the toolbar. New
+cells appear below the one you’re in.</li>
+<li><strong>See what has run:</strong> a cell that has run has a number
+beside it, like <code>[3]</code>. A star, <code>[*]</code>, means it is
+still running.</li>
+<li><strong>Jump around a long notebook:</strong> open the table of
+contents, the list icon at the left edge of JupyterLab.</li>
+<li><strong>Save:</strong> press Ctrl+S, or Command+S on a Mac. Save
+before you hand anything in.</li>
+</ul>
+<p>Cells run in the order that you run them, not in the order they
+appear on the page. If you change a value near the top, run the cells
+that depend on it again.</p>
+<p>The program that does the calculations is called the
+<strong>kernel</strong>. It forgets all your variables when you restart
+it or close it, even though the old results still show on the page. When
+you come back to a notebook, run its first cells again. To stop a cell
+that seems stuck, or to start fresh, use the Kernel menu.</p>
+<h2 id="arithmetic">Arithmetic</h2>
+<p>Julia works like a calculator. The result of the last line in a cell
+is shown.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>(<span class="fl">3</span> <span class="op">+</span> <span class="fl">4.5</span>) <span class="op">*</span> <span class="fl">2</span> <span class="op">/</span> <span class="fl">5</span></span></code></pre></div>
+<pre class="output"><code>3.0</code></pre>
+<p>Powers use <code>^</code>. For powers of ten, <code>4.7e3</code>
+means 4.7 × 10³.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fl">4.7e3</span> <span class="op">*</span> <span class="fl">2</span><span class="op">^</span><span class="fl">3</span></span></code></pre></div>
+<pre class="output"><code>37600.0</code></pre>
+<p>The common functions have the names you’d expect: <code>sqrt</code>,
+<code>exp</code>, <code>abs</code>, <code>sin</code>, <code>cos</code>,
+<code>atan</code>. Three to watch for:</p>
+<ul>
+<li><code>log(x)</code> is the natural logarithm. For decibels, use
+<code>log10(x)</code>.</li>
+<li><code>sin</code>, <code>cos</code> and <code>atan</code> work in
+radians. <code>sind</code>, <code>cosd</code> and <code>atand</code>
+work in degrees.</li>
+<li><code>pi</code> or <code>π</code> is the number π.</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fl">20</span><span class="fu">*log10</span>(<span class="fl">50</span>)</span></code></pre></div>
+<pre class="output"><code>33.979400086720375</code></pre>
+<h2 id="variables">Variables</h2>
+<p>Give a value a name with <code>=</code>, then use the name.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>Av <span class="op">=</span> <span class="fl">20</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>gain_dB <span class="op">=</span> <span class="fl">20</span><span class="fu">*log10</span>(Av)</span></code></pre></div>
+<pre class="output"><code>26.020599913279625</code></pre>
+<ul>
+<li>Capital and small letters are different: <code>Vin</code> and
+<code>vin</code> are two variables.</li>
+<li>Names can use Greek letters. Type <code>\beta</code> and press Tab
+to get β.</li>
+<li>Write the multiplication sign between names: <code>gm*ro</code>, not
+<code>gmro</code>.</li>
+<li>Anything after a <code>#</code> is a comment. Julia ignores it, so
+use comments to explain your work.</li>
+<li>End a line with <code>;</code> to hide its result.</li>
+</ul>
+<h2 id="units">Units</h2>
+<p>Homework notebooks load a package that lets numbers carry units. In a
+notebook of your own, first run this:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">MicroelectronicsProblems</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>MicroelectronicsProblems.<span class="fu">show_tidy_units</span>()</span></code></pre></div>
+<p>Write the unit in quotes, after a <code>u</code>, right behind the
+number:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>V <span class="op">=</span> <span class="fl">5</span>u<span class="st">&quot;V&quot;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> <span class="fl">2.2</span>u<span class="st">&quot;kΩ&quot;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>I <span class="op">=</span> V<span class="op">/</span>R</span></code></pre></div>
+<pre class="output"><code>2.2727 mA</code></pre>
+<p>To type Ω, enter <code>\ohm</code> and press Tab. For μ, enter
+<code>\mu</code> and press Tab. Prefixes work as usual: <code>nF</code>,
+<code>pF</code>, <code>μA</code>, <code>mV</code>, <code>MHz</code>. For
+two units together, use <code>*</code> and <code>/</code>, as in
+<code>u"mA/V"</code> or <code>u"μA/V^2"</code>.</p>
+<p>Results are shown in ordinary electrical units, to five significant
+digits. The full precision is kept for later calculations.</p>
+<p>Units also catch mistakes. Adding a voltage to a current is an
+error:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>V <span class="op">+</span> I</span></code></pre></div>
+<pre class="output"><code>DimensionError: 5 V and 2.2727 mA are not dimensionally compatible.</code></pre>
+<h3 id="choosing-a-unit">Choosing a unit</h3>
+<p>To see a value in a particular unit, use <code>|&gt;</code>:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>I <span class="op">|&gt;</span> u<span class="st">&quot;μA&quot;</span></span></code></pre></div>
+<pre class="output"><code>2272.7 μA</code></pre>
+<p>To get a plain number, name the unit you want it in:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ustrip</span>(u<span class="st">&quot;mA&quot;</span>, I)</span></code></pre></div>
+<pre class="output"><code>2.2727272727272725</code></pre>
+<p>Always name the unit in <code>ustrip</code>. Without it, you get a
+number whose unit depends on how the value was calculated.</p>
+<h3 id="ratios-and-frequencies">Ratios and frequencies</h3>
+<p>A ratio of two voltages is a plain number, whatever their
+prefixes:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fl">500</span>u<span class="st">&quot;mV&quot;</span> <span class="op">/</span> <span class="fl">2</span>u<span class="st">&quot;V&quot;</span></span></code></pre></div>
+<pre class="output"><code>0.25</code></pre>
+<p>A frequency calculated from R and C comes out in s⁻¹. Convert it to
+hertz yourself, after dividing by 2π:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> <span class="fl">10</span>u<span class="st">&quot;nF&quot;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>fc <span class="op">=</span> <span class="fl">1</span><span class="op">/</span>(<span class="fl">2</span>π<span class="op">*</span>R<span class="op">*</span>C) <span class="op">|&gt;</span> u<span class="st">&quot;kHz&quot;</span></span></code></pre></div>
+<pre class="output"><code>7.2343 kHz</code></pre>
+<p>Julia can’t tell rad/s from Hz, so if you forget the 2π you won’t get
+a warning.</p>
+<h2 id="your-own-functions">Your own functions</h2>
+<p>If you use a formula often, make it a function. This one combines two
+resistors in parallel:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(a, b) <span class="op">=</span> a<span class="op">*</span>b<span class="op">/</span>(a <span class="op">+</span> b)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="fl">10</span>u<span class="st">&quot;kΩ&quot;</span>, <span class="fl">2.2</span>u<span class="st">&quot;kΩ&quot;</span>)</span></code></pre></div>
+<pre class="output"><code>1.8033 kΩ</code></pre>
+<p>In the homework notebooks, functions you define stay available for
+every problem in the notebook, but ordinary variables belong to one
+problem.</p>
+<h2 id="showing-several-results">Showing several results</h2>
+<p>To see several values at once, list them after
+<code>@results</code>:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@results</span> V I power<span class="op">=</span>V<span class="op">*</span>I</span></code></pre></div>
+<pre class="output"><code>V      5 V
+I      2.2727 mA
+power  11.364 mW</code></pre>
+<p>In a notebook the results appear as a table.</p>
+<h2 id="answering-a-homework-problem">Answering a homework problem</h2>
+<p>Each problem has a <code>check</code> cell with a blank for each
+answer:</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">check</span>(p1;</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    Rsig <span class="op">=</span> <span class="cn">missing</span>,   <span class="co"># with units, such as 1.0u&quot;kΩ&quot;</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    worse <span class="op">=</span> <span class="cn">missing</span>,  <span class="co"># pick one: :source, :load or :equal</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Replace <code>missing</code> with your answer, then run the cell. You
+can type a value, or the name of a variable from your work cell. When a
+question asks you to pick from a list, type one of the options, with its
+colon. You can leave some parts as <code>missing</code> and check the
+others.</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">check</span>(p1;</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    Rsig <span class="op">=</span> <span class="fl">4.7</span>u<span class="st">&quot;kΩ&quot;</span>,</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    worse <span class="op">=</span> <span class="op">:</span>source,</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h2 id="when-something-goes-wrong">When something goes wrong</h2>
+<p>Error messages can be long. Read the first line, which says what
+happened.</p>
+<ul>
+<li><strong>UndefVarError: `R1` not defined</strong> The variable has no
+value yet. Check the spelling, or run the cell that sets it. After
+restarting the kernel, run your earlier cells again.</li>
+<li><strong>DimensionError</strong> The units don’t fit together, often
+because one was left out: <code>R + 100</code> instead of
+<code>R + 100u"Ω"</code>.</li>
+<li><strong>MethodError: no method matching …</strong> A function or
+operator was given the wrong kind of value. In a homework notebook, this
+can also mean a variable belongs to another problem.</li>
+<li><strong>ParseError</strong> Something is mistyped, such as a missing
+parenthesis, comma or quotation mark.</li>
+</ul>
+<p>If a cell gives strange results, restart the kernel and run your
+cells again from the top. That clears up most problems.</p>
+<h2 id="learn-more">Learn more</h2>
+<ul>
+<li><a
+href="https://jupyterlab.readthedocs.io/en/stable/user/">JupyterLab
+documentation</a>: a guide to the interface.</li>
+<li><a
+href="https://docs.julialang.org/en/v1/manual/getting-started/">Julia
+documentation</a>: the full manual.</li>
+<li><a href="https://juliaphysics.github.io/Unitful.jl/stable/">Unitful
+documentation</a>: more about units.</li>
+<li><a
+href="https://cjwinstead.github.io/Microelectronics.jl/">Microelectronics.jl</a>:
+circuit simulation, used in the labs.</li>
+<li><a
+href="https://cjwinstead.github.io/SchematicSVG.jl/">SchematicSVG.jl</a>:
+the package that draws the schematics.</li>
+</ul>
+</main>
+<footer>
+<p>© Chris
+Winstead. Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>.
+<a href="index.html#accessibility">Accessibility</a></p>
+</footer>
+<script>
+// Equations, tables and netlists that are too wide for the screen scroll sideways.
+// Make those, and only those, reachable with the Tab key.
+function reach() {
+  document.querySelectorAll('.eq, .table, pre').forEach(function (e) {
+    if (e.scrollWidth > e.clientWidth + 1) e.tabIndex = 0; else e.removeAttribute('tabindex');
+  });
+}
+addEventListener('load', reach); addEventListener('resize', reach);
+</script>
+</body>
+</html>

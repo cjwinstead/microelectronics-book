@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Memristors – Microelectronics</title>
+<meta name="author" content="Chris Winstead">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+<p class="book"><a href="index.html">Microelectronics</a></p>
+<nav aria-label="Chapters">
+<ul>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="opamps.html">2. Operational Amplifier Circuits</a></li>
+<li><a href="diodes.html">3. Diodes</a></li>
+<li aria-current="page"><a href="memristors.html">4. Memristors</a></li>
+<li><a href="mosfets.html">5. MOSFETs</a></li>
+<li><a href="bjts.html">6. Bipolar Junction Transistors</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<h1><span class="num">Chapter 4.</span> Memristors</h1>
+<nav class="toc" aria-label="In this chapter">
+<h2>In this chapter</h2>
+<ul>
+<li><a href="#axiomatic-circuit-theory" id="toc-axiomatic-circuit-theory">Axiomatic Circuit Theory</a>
+<ul>
+<li><a href="#the-lumped-limit" id="toc-the-lumped-limit">The Lumped Limit</a></li>
+</ul></li>
+<li><a href="#constitutive-relations" id="toc-constitutive-relations">Constitutive Relations</a></li>
+<li><a href="#nonlinear-devices" id="toc-nonlinear-devices">Nonlinear Devices</a></li>
+<li><a href="#memristor-properties" id="toc-memristor-properties">Memristor Properties</a></li>
+<li><a href="#simulating-memristors" id="toc-simulating-memristors">Simulating Memristors</a></li>
+<li><a href="#memristor-applications" id="toc-memristor-applications">Memristor Applications</a>
+<ul>
+<li><a href="#rram" id="toc-rram">RRAM</a></li>
+</ul></li>
+<li><a href="#exploring-memristor-controversies" id="toc-exploring-memristor-controversies">Exploring Memristor Controversies</a>
+<ul>
+<li><a href="#who-deserves-the-credit" id="toc-who-deserves-the-credit">Who deserves the credit?</a></li>
+<li><a href="#does-the-flux-have-to-be-magnetic" id="toc-does-the-flux-have-to-be-magnetic">Does the flux have to be magnetic?</a></li>
+<li><a href="#is-it-a-fundamental-circuit-element" id="toc-is-it-a-fundamental-circuit-element">Is it a fundamental circuit element?</a></li>
+<li><a href="#are-resistance-switching-devices-really-memristors" id="toc-are-resistance-switching-devices-really-memristors">Are resistance-switching devices really memristors?</a></li>
+<li><a href="#does-the-mathematics-prove-that-memristors-exist" id="toc-does-the-mathematics-prove-that-memristors-exist">Does the mathematics prove that memristors exist?</a></li>
+<li><a href="#can-the-memory-be-permanent" id="toc-can-the-memory-be-permanent">Can the memory be permanent?</a></li>
+<li><a href="#a-working-interpretation" id="toc-a-working-interpretation">A Working Interpretation</a></li>
+<li><a href="#conclusion" id="toc-conclusion">Conclusion</a></li>
+</ul></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+</nav>
+<figure class="margin" id="fig:memristor_symbol"><img src="figures/memristor_symbol.svg" alt="Memristor symbol: a rectangle with a square-cornered zigzag line inside, and a thick black bar at the right end. The voltage v(t) is positive at the left terminal.">
+<figcaption>
+<span class="num">Figure 85.</span> Memristor symbol. The device acts like a time-varying resistor, where the resistance changes in response to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><mi>v</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\int v \left(t\right)\,dt</annotation></semantics></math>.
+</figcaption>
+</figure>
+<p>The “memristor” refers to a nonlinear two-terminal device for which the resistance changes in response to an applied voltage or current signal, and in which the resistance stays constant for some period of time when the signal is removed. This behavior is described as a <strong>mem</strong>ory <strong>r</strong>es<strong>istor</strong>, hence the abbreviated name, “memristor”. A device which exhibits resistance memory is said to be a “memristive” device or system.</p>
+<p>Memristive devices were first observed more than a century ago, but they lacked a general theory to understand and apply their behavior in the context of circuit engineering. The first general theory was articulated by Leon Chua in two papers, written in 1971 and 1976 <span class="citation" data-cites="chua1971memristor">(<a href="#ref-chua1971memristor" role="doc-biblioref">Chua 1971</a>)</span><span class="citation" data-cites="chua1976memristive">(<a href="#ref-chua1976memristive" role="doc-biblioref">Chua and Kang 1976</a>)</span>. Chua’s theory began as a somewhat speculative hypothesis. Interest surged in memristors after a group from HP Labs published a paper titled “The missing memristor found,” which showed that nano-scale resistance-switching devices have the characteristics predicted by Chua’s theory <span class="citation" data-cites="strukov2008missing">(<a href="#ref-strukov2008missing" role="doc-biblioref">Strukov et al. 2008</a>)</span>.</p>
+<h2 id="axiomatic-circuit-theory">Axiomatic Circuit Theory</h2>
+<p>Memristor theory grew out of Chua’s axiomatic formulation of nonlinear circuit theory, which accounts for conservation laws (i.e. Kirchhoff’s Voltage and Current Laws) in networks of nonlinear devices. There are four <em>fundamental</em> quantities that describe the state of any circuit:</p>
+<ul>
+<li>Voltage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> (obeys KVL)</li>
+<li>Current <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> (obeys KCL)</li>
+<li>Charge <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> (the time integral of current)</li>
+<li>Flux linkage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> (the time integral of voltage)</li>
+</ul>
+<p>Among these quantities, flux linkage (we’ll call it “flux” for short) tends to cause a lot of confusion, which has led to some serious debates over the interpretation of memristor theory. We’ll briefly examine the theoretical foundations in order to prevent any confusion later.</p>
+<p>In a coil inductor, the flux is associated with the magnetic field flux through the plane of a wire loop. This makes physical sense within the framework of electromagnetics. In circuit theory, however, fields are not directly considered. Circuit theory deals solely with the concepts of <em>potential</em> and <em>flow</em>, as measured at the terminals of a device. In this framework, flux linkage is defined strictly as the integral of the terminal voltage over time:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>≜</mo><mo>∫</mo><mi>v</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\phi \triangleq \int v \left(t\right)\,dt.</annotation></semantics></math></span>
+This definition does not need to invoke any concept of a magnetic field. The definition of charge is similar:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≜</mo><mo>∫</mo><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">q \triangleq \int i \left(t\right)\,dt.</annotation></semantics></math></span>
+This is the total charge that has <em>passed through</em> the device, and it is not necessarily <em>stored</em> inside the device. For example, suppose a constant voltage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math> is applied to a resistor. The resistor’s flux linkage is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mi>V</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\phi=Vt</annotation></semantics></math> and its charge is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>V</mi><mi>t</mi><mi>/</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">q=Vt/R</annotation></semantics></math>. Both quantities grow steadily, even though the resistor contains no significant magnetic flux and does not become charged. In a capacitor, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> also happens to be the stored charge. In an inductor, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> also happens to be the magnetic flux linkage. Those are special properties of capacitors and inductors, and are not part of the definitions of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>.</p>
+<div class="marginnote" role="note">
+<p>Some recent research hints at a genuine link between magnetic fields and memristor flux within a specific type of resistance-switching memristor <span class="citation" data-cites="Gale_flux_2014">(<a href="#ref-Gale_flux_2014" role="doc-biblioref">Gale 2014</a>)</span>. The correctness and applicability of this theory are not yet established. Such an explanation is not required by circuit theory, since the definition of flux linkage as the integral of voltage stands on its own.</p>
+</div>
+<h3 id="the-lumped-limit">The Lumped Limit</h3>
+<p>When are we allowed to ignore the fields? Circuit theory is the <em>lumped limit</em> of electromagnetic theory. It is accurate when the circuit is <strong>electrically short</strong>, meaning that its physical size <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> is much smaller than the wavelength <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> of its highest-frequency signals:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≪</mo><mi>λ</mi><mo>=</mo><mfrac><mi>u</mi><mi>f</mi></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">d \ll \lambda = \frac{u}{f},</annotation></semantics></math></span>
+where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is the signal frequency and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> is the speed at which signals propagate. In free space, a signal at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">H</mi><mi mathvariant="normal">z</mi></mrow></mrow><annotation encoding="application/x-tex">1\,\mathrm{GHz}</annotation></semantics></math> has a wavelength of about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">m</mi></mrow></mrow><annotation encoding="application/x-tex">30\,\mathrm{cm}</annotation></semantics></math>. By comparison, a typical integrated circuit is only a few millimeters across.</p>
+<p>When this condition is met, and when there is no significant changing magnetic flux or accumulated charge <em>outside</em> of the devices, two things are true:</p>
+<ul>
+<li>The voltage between two terminals has a definite value that does not depend on how the measurement wires are arranged. This gives us <strong>KVL</strong>.</li>
+<li>The current that enters a wire at one end is equal to the current that leaves at the other end. This gives us <strong>KCL</strong>.</li>
+</ul>
+<p>Within this limit, the circuit is completely described by the terminal quantities <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, together with their time integrals <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>. <strong>There is no need to assign a field interpretation to any of them.</strong> When the condition is not met, as in antennas and long transmission lines, circuit theory is not accurate and we have to return to the field equations.</p>
+<p>We could say that KVL and KCL provide a <em>sufficient theory</em> for circuit interactions in the lumped limit, meaning it is a set of laws or <em>axioms</em> which suffice to account for all of the applicable facts within a specified domain. For example, we can state a sufficient theory of addition on the natural numbers (0,,1,,2,,…) without considering the concepts of multiplication, division, fractions, rational or irrational numbers, prime numbers, etc. Those additional concepts have no importance to the theory of adding natural numbers. In a similar way, the full theory of electromagnetism is mostly unnecessary for studying electrically short circuit networks.</p>
+<p>So what is the theory of circuits really about? The theory treats every physical device as a <strong>black box</strong>, defined only by the activity of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> on its terminals. It assumes there are no significant field interactions <em>between</em> devices or wires, and addresses two basic questions:</p>
+<ol type="1">
+<li>What types of device behavior are allowed under the physical laws?</li>
+<li>How do the devices interact when connected together via wires?</li>
+</ol>
+<p>The answers to these questions dictate what kinds of circuits are possible to build, and also provide the foundation for analyzing and simulating those circuits. In effect, this theory forms the basis for SPICE and other circuit simulation methods.</p>
+<h2 id="constitutive-relations">Constitutive Relations</h2>
+<p>In order to define the behavior of a “black box” device, a standard format is used, called the <em>constitutive relation</em>. A constitutive relation is an expression that defines a conservative relationship between two of the fundamental quantities. The traditional linear components are defined by familiar relations, expressed in both their traditional and differential forms:</p>
+<figure class="margin" id="fig:axioms"><img src="figures/memristor_axiom_diagram.svg" alt="Diagram of the four circuit quantities, voltage v, charge q, current i and flux φ, placed at the corners of a square. Each pair is joined by a line that names the relation between them.">
+<figcaption>
+<span class="num">Figure 86.</span> An illustration of the constitutive relationships corresponding to standard components and definitions. One relation is missing in the classical theory: the memristor.
+</figcaption>
+<details><summary>Details of figure 86</summary>
+<p>Voltage and charge: capacitor, dq = C dv.</p>
+<p>Voltage and current: resistor, dv = R di.</p>
+<p>Current and flux: inductor, dφ = L di.</p>
+<p>Charge and flux: memristor, dφ = M dq. This is the relation that was missing.</p>
+<p>Voltage and flux: definition of flux, dφ = v dt.</p>
+<p>Current and charge: definition of current, dq = i dt.</p>
+</details>
+</figure>
+<div class="table">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Device</th>
+<th style="text-align: left;">Traditional form</th>
+<th style="text-align: left;">Differential form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Resistor</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>R</mi><mspace width="0.167em"></mspace><mi>i</mi></mrow><annotation encoding="application/x-tex">v = R\,i</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>v</mi><mo>=</mo><mi>R</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">dv = R\,di</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">Capacitor</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>C</mi><mspace width="0.167em"></mspace><mi>v</mi></mrow><annotation encoding="application/x-tex">q = C\,v</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>q</mi><mo>=</mo><mi>C</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">dq = C\,dv</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">Inductor</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mi>L</mi><mspace width="0.167em"></mspace><mi>i</mi></mrow><annotation encoding="application/x-tex">\phi = L\,i</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>ϕ</mi><mo>=</mo><mi>L</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">d\phi = L\,di</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In addition to the three standard passive elements, we may define two more constitutive relations based on the definitions of current and flux:</p>
+<div class="table">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Definition</th>
+<th style="text-align: left;">Integral form</th>
+<th style="text-align: left;">Differential form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Charge</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mo>∫</mo><mi>i</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">q = \int i\,dt</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>q</mi><mo>=</mo><mi>i</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">dq = i\,dt</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">Flux linkage</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mo>∫</mo><mi>v</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\phi = \int v\,dt</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>ϕ</mi><mo>=</mo><mi>v</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">d\phi = v\,dt</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="marginnote" role="note">
+<blockquote>
+<p>“The memristor is not an invention. Rather it is a description of a basic phenomenon of nature that manifests itself in various dissipative devices, made from different materials, internal structures and architectures.”</p>
+</blockquote>
+<p>– Prodromakis, Toumazou and Chua <span class="citation" data-cites="prodromakis2012two">(<a href="#ref-prodromakis2012two" role="doc-biblioref">Prodromakis et al. 2012</a>)</span></p>
+</div>
+<p>This brings us to a total of <strong>five relations among the four quantities</strong>, as illustrated in the diagram in <a href="#fig:axioms">Figure 86</a>. Chua noticed that <strong>one relation is missing: the relationship between <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.</strong> All other relationship pairs are defined, so why is this one absent? He named the hypothetical missing element the memristor and proceeded to analyze what kind of characteristics it should have, according to the physical laws of circuit theory.</p>
+<h2 id="nonlinear-devices">Nonlinear Devices</h2>
+<p>The memristor is an inherently nonlinear device. In order to understand it, we first need to examine the fundamentals of nonlinear constitutive relations. Nearly all real-world devices exhibit some degree of nonlinearity. The format of constitutive relations allows us to define arbitrary nonlinear behaviors which can then be analyzed using computer simulations.</p>
+<p>We begin with nonlinear versions of the standard elements. Since computer simulators will typically work by analyzing <strong>small-signal linearized models</strong> of nonlinear circuits (similar to the methods we used to analyze diodes), nonlinear constitutive relations are represented in differential form:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>d</mi><mi>v</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>i</mi><mspace width="2.0em"></mspace><mtext mathvariant="normal">non-linear resistor</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>d</mi><mi>q</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>v</mi><mspace width="2.0em"></mspace><mtext mathvariant="normal">non-linear capacitor</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>d</mi><mi>ϕ</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>ϕ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>i</mi><mspace width="2.0em"></mspace><mtext mathvariant="normal">non-linear inductor</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+dv &amp;= R(v,i)\,di \qquad \text{non-linear resistor}\\
+dq &amp;= C(v,q)\,dv \qquad \text{non-linear capacitor}\\
+d\phi &amp;= L(i,\phi)\,di \qquad \text{non-linear inductor}
+\end{aligned}</annotation></semantics></math></span>
+Notice that in these nonlinear relations, the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> values are not constant; they are functions of their electrical state. This theory represents a wide generality of phenomena – for example, a diode can be considered as a nonlinear resistor.</p>
+<section class="box example" id="example-23" aria-labelledby="example-23-t">
+<h3 class="unnumbered unlisted" id="example-23-t"><span class="num">Example 23</span> <span class="title">Diode as a nonlinear resistor</span></h3>
+<p>Consider a forward biased diode with the standard equation
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><msub><mi>I</mi><mi>S</mi></msub><msup><mi>e</mi><mrow><mi>v</mi><mi>/</mi><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">i = I_S e^{v/nU_T}.</annotation></semantics></math></span>
+We can define the small-signal resistance of this diode as
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mspace width="0.167em"></mspace><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mi>d</mi><mrow><mi>d</mi><mi>v</mi></mrow></mfrac><msub><mi>I</mi><mi>S</mi></msub><msup><mi>e</mi><mrow><mi>v</mi><mi>/</mi><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow></msup><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow><mrow><msub><mi>I</mi><mi>S</mi></msub><msup><mi>e</mi><mrow><mi>v</mi><mi>/</mi><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow></msup></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow><mi>i</mi></mfrac></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+R(v,\,i) &amp;= \left[\frac{d}{dv}I_S e^{v/nU_T}\right]^{-1}\\
+&amp;= \frac{nU_T}{I_Se^{v/nU_T}}\\
+&amp;= \frac{nU_T}{i}
+\end{aligned}</annotation></semantics></math></span>
+So, for small changes in the current and voltage around the neighborhood around <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>,</mo><mspace width="0.167em"></mspace><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v,\,i)</annotation></semantics></math>, we can say that the diode’s constitutive relation is
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>v</mi><mo>=</mo><mfrac><mrow><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow><mi>i</mi></mfrac><mspace width="0.167em"></mspace><mi>d</mi><mi>i</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">dv = \frac{nU_T}{i}\,di.</annotation></semantics></math></span>
+In a transient computer simulation for a circuit containing diodes or other nonlinear devices, we begin with an initial state using an iterative technique. Then we slowly advance time in very small steps, each time solving for the small changes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">dv</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">di</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>q</mi></mrow><annotation encoding="application/x-tex">dq</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>ϕ</mi></mrow><annotation encoding="application/x-tex">d\phi</annotation></semantics></math> at all points in the circuit. We add the changes to the circuit’s state and repeat, until reaching the simulation’s stop time.</p>
+</section>
+<p>Now the memristor’s constitutive relation is given by
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>ϕ</mi><mo>=</mo><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mi>ϕ</mi><mo>,</mo><mspace width="0.167em"></mspace><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>q</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">d\phi = M(\phi,\,q)\,dq.</annotation></semantics></math></span>
+In order to understand this relation, it is helpful to translate it into the domain of voltage and current:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mfrac><mrow><mi>d</mi><mi>ϕ</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mi>ϕ</mi><mo>,</mo><mspace width="0.167em"></mspace><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mfrac><mrow><mi>d</mi><mi>q</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo>⇒</mo><mi>v</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mi>ϕ</mi><mo>,</mo><mspace width="0.167em"></mspace><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>i</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\frac{d\phi}{dt} &amp;= M(\phi,\,q)\,\frac{dq}{dt}\\
+\Rightarrow v &amp;= M(\phi,\,q)\,i.
+\end{aligned}</annotation></semantics></math></span>
+<strong>That looks like a resistor equation, except the resistance depends on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">{\phi}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">{q}</annotation></semantics></math>.</strong> And since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> are defined as the time-integral over voltage and current, respectively, we can say that the resistance in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> is <strong>a function of the entire history of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> applied to the memristor</strong>. This long-term memory effect is the reason behind the name “memory resistor.”</p>
+<p>A device that obeys this relation exactly is called an <strong>ideal memristor</strong>. In 1976, Chua and Kang described a broader class called <strong>memristive systems</strong> <span class="citation" data-cites="chua1976memristive">(<a href="#ref-chua1976memristive" role="doc-biblioref">Chua and Kang 1976</a>)</span>, where the resistance depends on some internal <em>state variable</em> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mspace width="0.167em"></mspace><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>i</mi><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mspace width="0.167em"></mspace><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">v = R\left(x,\,i\right)\,i, \qquad \frac{dx}{dt} = f\left(x,\,i\right).</annotation></semantics></math></span>
+The state variable could represent a temperature, a chemical concentration, or the length of a metal filament. The ideal memristor is the special case where the only state variable is the charge, so that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">x=q</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>x</mi><mi>/</mi><mi>d</mi><mi>t</mi><mo>=</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">dx/dt=i</annotation></semantics></math>. Practical devices are nearly always described as memristive systems. In this chapter, we follow the common practice of using the word “memristor” for both, but the distinction becomes important when we examine the controversies at the end of the chapter.</p>
+<h2 id="memristor-properties">Memristor Properties</h2>
+<figure class="margin" id="fig:pinched"><img src="figures/memristor_pinched_hysteresis.svg" alt="Graph of current against voltage: a narrow figure-eight loop that crosses itself at the origin and lies in the first and third quadrants, like a bow tie.">
+<figcaption>
+<span class="num">Figure 87.</span> Pinched hysteresis in a memristor, driven by a sinusoidal voltage across its terminals. In this model, we assume resistance increases when a rising positive voltage is applied (<span class="c-blue">blue curve</span>). As the resistance increases, the blue curve’s slope becomes flatter. When the positive voltage begins to decrease (<span class="c-red">red curve</span>), the current is lower due to the increased resistance in this portion of the curve. When the voltage reaches zero, the current also goes to zero. When the applied voltage swings negative (<span class="c-green">green curve</span>), the resistance decreases so the curve becomes more steep. When the applied negative voltage rises toward zero again (<strong>black curve</strong>), the current is stronger (more negative) due to the decreased resistance. Once the applied voltage returns to zero, the memristor’s resistance should return to its original value.
+</figcaption>
+<details><summary>Details of figure 87</summary>
+<p>The blue curve goes from the origin up to the positive peak at about 4 volts. The red curve returns to the origin at a lower current. The green curve goes from the origin to the negative peak at a small current. The black curve returns to the origin at a more negative current.</p>
+</details>
+</figure>
+<p>Chua authored several papers exploring the possible attributes of a memristor device. The most important features can be deduced from the constitutive relation itself. First of all, since the memristor behaves like a time-varying resistance, we expect that when zero volts are applied, its current should also go to zero, just as it would for any resistor. Second, if a positive voltage is applied, the flux and charge should begin to change, and we therefore expect the resistance to change over time. Third, if a negative voltage is applied, it should reverse the changes in the flux and charge, and so the resistance should change in the opposite direction.</p>
+<p>The above reasoning predicts what is known as <strong>pinched hysteresis</strong>, which is a key attribute of memristors and memristive systems. Pinched hysteresis is observed on a type of plot called the <strong>Lissajous figure</strong>, which displays the device’s current and voltage when being driven by a periodic source. For an ordinary resistor, the Lissajous figure should be a straight line. For capacitors and inductors, the Lissajous figure is a circle or ellipse. <strong>For a memristor, we see the “bow tie” pattern shown in <a href="#fig:pinched">Figure 87</a>. It is often described as a “fingerprint” of memristance.</strong> Ordinary resistors, capacitors and inductors do not produce this pattern. However, the pattern does not tell us whether a device is an <em>ideal</em> memristor, since other types of memristive systems can also produce it.</p>
+<p>A second property of memristance is <strong>non-volatility</strong>: when the applied voltage is zero, the current is also zero, therefore the flux and charge should remain constant. In other words, the memristor <em>remembers</em> its internal resistance for some period of time when held at zero volts. This property is potentially very useful for memory and storage applications, and has been a top priority in memristor research.</p>
+<figure class="margin" id="fig:HP_memristor"><img src="figures/memristor_HP_data.svg" alt="Graph of measured current against voltage for a real device. The loop crosses itself at the origin. One branch is steep and nearly straight, from about −4 milliamperes at −0.8 volts to 4 milliamperes at 0.8 volts. The other branch is nearly flat.">
+<figcaption>
+<span class="num">Figure 88.</span> Measured data of a resistance-switching device reported by HP Research.
+</figcaption>
+<details><summary>Details of figure 88</summary>
+<p>The device switches abruptly between the two branches: near 0.7 volts the current drops from 4 to 0.6 milliamperes with a jagged path, and near −0.9 volts it jumps from −0.5 to −4 milliamperes.</p>
+</details>
+</figure>
+<p>A third property is <em>lobe narrowing</em> at higher frequencies. When a high-frequency voltage signal is applied, the positive and negative voltages appear for shorter periods of time, so the flux does not change as much. This should squeeze the hysteresis curves closer together. At progressively higher frequencies, the Lissajous pattern should converge to a single line or curve with no hysteresis at all — like an ordinary resistor. This property can be useful, for example, in reconfigurable radio circuits, where low-frequency signals can be used to “tune” the device’s resistance, whereas radio-frequency signals will see a stable resistance.</p>
+<p>A final property is that memristors are passive devices, so long as the resistance is never negative. Unlike capacitors and inductors, a memristor does not store any energy. The memory effect in a memristor is usually due to a chemical or structural change, such as a migration of ions within a solid material. Work must be done to induce those changes, and they cannot be reversed without additional work from an external source.</p>
+<h2 id="simulating-memristors">Simulating Memristors</h2>
+<figure class="margin" id="fig:integrator_model"><img src="figures/memristor_integrator_model.svg" alt="Memristor model. The terminal voltage v(t) appears across a controlled resistance B, and also drives an op amp integrator made of resistor R and feedback capacitor C. The integrator's output vφ controls the resistance B, as shown by a dashed arrow.">
+<figcaption>
+<span class="num">Figure 89.</span> A memristor model based on an op amp integrator and a voltage-controlled nonlinear resistor.
+</figcaption>
+</figure>
+<p>Memristor models are an active area of research, and there is not yet any standard model for simulations, nor is there a memristor device built into SPICE or other simulators. We can nevertheless get some experience with memristive behavior by creating <em>behavioral models</em> in SPICE. This is a tricky problem; several behavioral models are available but all of them are sensitive to simulation parameters and may crash the simulation if conditions are not just right. Furthermore memristor models often become invalid outside of a limited range of voltage and frequency, so they are not necessarily general-purpose models.</p>
+<figure class="margin" id="fig:integrator_model_stabilized"><img src="figures/memristor_integrator_model_stabilized.svg" alt="The integrator model with extra components for stability. A Zener diode in series with an offset source vofs is in parallel with the feedback capacitor C. A resistor ro and capacitor co filter the op amp's output, which is vφ. A small resistor rs is in series with the controlled resistance B.">
+<figcaption>
+<span class="num">Figure 90.</span> A stabilized and bounded memristor model. The zener diode and offset voltage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{ofs}}</annotation></semantics></math> are used to constrain the maximum and minimum resistance in the device.
+</figcaption>
+</figure>
+<p>One of the simplest models uses an <strong>op amp integrator</strong> to model the flux in the memristor, as shown in <a href="#fig:integrator_model">Figure 89</a>, where the integrator’s output voltage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>ϕ</mi></msub><annotation encoding="application/x-tex">v_\phi</annotation></semantics></math> should be proportional to the flux <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>. Then, to model the changing resistance, we have to utilize a special <strong>nonlinear dependent current source</strong> provided by NGSpice. The syntax for a nonlinear source is</p>
+<pre><code>Bxxx n+ n- i={expr}</code></pre>
+<p>where <code>{expr}</code> is the mathematical expression used to define the device’s current. We could use a simple expression like this:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>−</mi><mi>K</mi><mspace width="0.167em"></mspace><mi>v</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><msub><mi>v</mi><mi>ϕ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">i= -K\,v \left(t\right)\,v_\phi \left(t\right)</annotation></semantics></math></span>
+where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> is a scale constant with units of A/V², and the resistance is assumed to decrease with higher values of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>. The expression is negative since the Miller integrator circuit is inverting, so we have to invert the sign.</p>
+<p>There are a couple of problems with this model: first, we can’t allow <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>ϕ</mi></msub><annotation encoding="application/x-tex">v_\phi</annotation></semantics></math> to ever be positive, since that would turn the memristor into an impossible <em>energy source</em>. This problem is fixed by <strong>inserting a diode across the terminals of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math></strong>. We add an offset voltage source as shown in <a href="#fig:integrator_model_stabilized">Figure 90</a> to compensate for the diode’s forward drop. In addition, by using a zener diode, the diode’s reverse breakdown voltage limits the maximum flux in the memristor, so <strong>the memristor model should saturate at maximum and minimum resistances</strong>. It is realistic to assume limits on the device’s flux, since physical quantities generally don’t extend to infinity in real devices.</p>
+<p>A second problem is more subtle: this model can sometimes induce numerical instability in SPICE simulations. There are some tricks that improve stability, like inserting small-valued resistors and capacitors around the op amp and around the nonlinear current source. These stabilizing devices appear as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>o</mi></msub><annotation encoding="application/x-tex">r_o</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>o</mi></msub><annotation encoding="application/x-tex">c_o</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>s</mi></msub><annotation encoding="application/x-tex">r_s</annotation></semantics></math> in <a href="#fig:integrator_model_stabilized">Figure 90</a>.
+To verify the qualitative behavior of this model, the simulation below tests the model for a 5 V sinusoidal input at three different frequencies. It should produce six plots representing the Lissajous figure and the integrator state for each case.</p>
+<div class="fullwidth">
+<figure class="netlist"><figcaption>memristor_integrator_model.sp <a href="netlists/memristor_integrator_model.sp" download>Download<span class="sr"> memristor_integrator_model.sp</span></a></figcaption><pre tabindex="0"><code>* Memristor integrator model
+
+* Generic diode model:
+.model diode d(Is=2.0298e-15, n=1, BV=200)
+
+* Memristor subcircuit model:
+.subckt memristor nplus nminus
+R1 nplus n2 100
+C1 n2 n3a 10n ic=0
+
+* Ideal op amp model (dependent v source):
+E1 n3 nmin nmin n2 10000
+
+* Stabilizing RC network at op amp's output:
+R2 n3a n3 1
+C2 n3a nmin  10f
+
+* Zener diode to constrain integrator bounds:
+D1 n3a n2a diode
+V1 n2a n2  DC -0.8V
+
+* Nonlinear current source:
+B1 nplus nmin i={-0.001*(v(n3)-v(nmin))*((v(nplus)-v(nmin)))}
+
+* Stabilizing series resistance:
+R3 nmin nminus 1
+.ends
+</code></pre></figure>
+</div>
+<div class="fullwidth">
+<figure class="netlist"><figcaption>memristor_integrator_simulation.sp <a href="netlists/memristor_integrator_simulation.sp" download>Download<span class="sr"> memristor_integrator_simulation.sp</span></a></figcaption><pre tabindex="0"><code>* Memristor simulation based on integrator model
+
+.include memristor_integrator_model.sp
+
+V1 nplus 0 SIN(0 5 100k)
+X3 nplus 0 memristor
+
+.control
+* Medium-frequency simulation:
+tran 10n 50u uic
+plot -i(v1) vs v(nplus) 
+plot v(X3.n3)
+wrdata integrator_mid_freq v(nplus) i(v1) v(X3.n3)
+
+* Low-frequency simulation:
+alter @V1[sin]=[ 0 5 1k ]
+tran .01m .0025 uic 
+plot -i(v1) vs v(nplus) 
+plot v(X3.n3)
+wrdata integrator_low_freq v(nplus) i(v1) v(X3.n3)
+
+* High-frequency simulation:
+alter @V1[sin]= [ 0 5 1MEG ]
+tran 1n 5u uic
+plot -i(v1) vs v(nplus) 
+plot v(X3.n3)
+wrdata integrator_high_freq v(nplus) i(v1) v(X3.n3)
+
+.endc
+.end</code></pre></figure>
+</div>
+<p>The simulation results are shown in <a href="#fig:integrator_simulations">Figure 91</a> on the following page. In the mid-frequency case (at 100 kHz) we see the typical pinched hysteresis that represents memristive behavior. The integrator state shows that the device’s flux oscillates, corresponding to the integral of the sinusoidal input.</p>
+<p>For the low-frequency results (at 1 kHz), the Lissajous figure shows “peaks” on each side of the hysteresis lobes. The peaks represent resistance saturation in the memristor device, which is verified by noting the saturation in the integrator state. If we examine the behavior at even lower frequencies, the hysteresis lobes will almost disappear, and all we will see is a curved line. This is because the resistance saturates early in the sinusoidal period, so the device behaves sort of like a diode, with low resistance for positive voltages and high resistance for negative voltages.</p>
+<p>Lastly, in the high-frequency case (at 1 MHz), we see the predicted lobe narrowing. The integrator state shows why: the flux amplitude is reduced at high frequencies. This phenomenon has an easy theoretical explanation: the flux is
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>ϕ</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo>∫</mo><msub><mi mathvariant="script">𝒱</mi><mi mathvariant="script">𝒜</mi></msub><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>−</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi mathvariant="script">𝒱</mi><mi mathvariant="script">𝒜</mi></msub><mrow><mn>2</mn><mi>π</mi><mi>f</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>ϕ</mi><mn>0</mn></msub></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\phi &amp;= \int \mathcal{V_A}\sin\left(2\pi f t\right)\,dt \\
+&amp;= -\left(\frac{\mathcal{V_A}}{2\pi f}\right)\cos\left(2\pi f t\right) + \phi_0
+\end{aligned}</annotation></semantics></math></span>
+where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϕ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\phi_0</annotation></semantics></math> is a constant that depends on the initial state. So as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> increases we expect the amplitude to drop.</p>
+<figure class="wide" id="fig:integrator_simulations"><img src="figures/memristor_frequency_simulation.svg" alt="Six graphs in three rows, for the middle, low and high frequency cases. The left graph in each row is current against voltage, and the right graph is the integrator state vφ against time.">
+<figcaption>
+<span class="num">Figure 91.</span> Simulation results for the integrator-based memristor model at three different frequencies.
+</figcaption>
+<details><summary>Details of figure 91</summary>
+<p>Middle frequency: the current-voltage curve is a bow tie between about −95 and 95 milliamperes at ±5 volts. The state swings smoothly between 0 and −16 volts.</p>
+<p>Low frequency: the current-voltage curve is very asymmetric. It reaches nearly 900 milliamperes at 5 volts, but only about −270 milliamperes on the negative side. The state saturates, switching between flat levels at 0 and −200 volts.</p>
+<p>High frequency: the current-voltage curve is almost a straight line, from −55 to 55 milliamperes. The state swings only between 0 and about −1.6 volts.</p>
+</details>
+</figure>
+<p>The model used in our simulation example is an idealization. Real memristors can exhibit a variety of complex nonlinear behaviors, but all of them possess the essential characteristic of pinched hysteresis and resistor memory. As a physical theory, memristance is increasingly observed in biological and chemical systems such as synaptic ion channels in neurons, leaves, blood, and even slime molds <span class="citation" data-cites="prodromakis2012two Lin_2015">(<a href="#ref-prodromakis2012two" role="doc-biblioref">Prodromakis et al. 2012</a>; <a href="#ref-Lin_2015" role="doc-biblioref">Lin et al. 2015</a>)</span>.</p>
+<p>Memristor theory is now understood to encompass many historical and contemporary devices, including <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>19</mn><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi></mrow></msup><annotation encoding="application/x-tex">19^{\mathrm{th}}</annotation></semantics></math> century devices like the arc lamp (<a href="#fig:arc_lamp">Figure 92</a>) and coherer (<a href="#fig:coherer">Figure 93</a>). Chua’s theory has also been expanded to encompass modern devices like the thermistor, fluorescent tubes, and various point-contact devices among others.</p>
+<figure class="main" id="fig:arc_lamp"><img src="figures/memristor_arc_lamp.jpg" alt="Photograph of an antique brass arc lamp mechanism on a table. Two black carbon rods, one above the other, nearly touch at their tips. Rods and gears above a brass box hold them in position.">
+<figcaption>
+<span class="num">Figure 92.</span> Davy’s arc lamp exhibits memristive behavior, and is believed to be the first human-made memristor device.
+</figcaption>
+</figure>
+<figure class="main" id="fig:coherer"><img src="figures/memristor_coherer.png" alt="Engraving of a coherer cut in half to show its inside. A thick-walled vertical tube is filled with metal filings, with a rod entering at each end. A wire is attached to each rod, and there is a clamp on each side of the tube.">
+<figcaption>
+<span class="num">Figure 93.</span> Branly’s coherer, basically a tube filled with iron filings, is another early memristor device. The tube’s resistance changes in the presence of radio waves. This device was widely used in wireless telegraph receivers from 1890 to 1920. Coherers are no longer used, but were a crucial step in the development of telecommunications and are recognized as an <a href="https://en.wikipedia.org/wiki/Timeline_of_electrical_and_electronic_engineering#List_of_IEEE_Milestones">IEEE Milestone</a>. Branly was highly celebrated in his time and was nominated for the Nobel Prize. In Paris, the Quai Branly, near the Eiffel Tower, is named in honor of Branly’s contributions to electronics and radio.
+</figcaption>
+</figure>
+<h2 id="memristor-applications">Memristor Applications</h2>
+<p>Memristors are now known to have been used in many applications before there was a unified theory to describe them. One of the earliest practical uses was in radio receivers based on the coherer device, that exploited the memristor’s diode-like behavior. The coherer was eventually replaced by simpler vacuum tube and solid-state diodes, and for most of the past century memristive behavior was either ignored or expressly avoided.</p>
+<figure class="margin" id="fig:filament"><img src="figures/memristor_filament.svg" alt="Diagram of a memristor's cross-section, with an anode at the top and a cathode at the bottom. Metal atoms, drawn as dots, have built up from the cathode into a branching filament that reaches most of the way to the anode. Scattered atoms are drifting near the anode.">
+<figcaption>
+<span class="num">Figure 94.</span> Formation of a metal filament within the resistance-switching memristor.
+</figcaption>
+</figure>
+<p>Thanks to the development of Chua’s theory, we can now identify several important applications for memristive behavior. Today, the most promising applications are seen in <strong>Resistive RAM (RRAM)</strong> memories and in <strong>neuromorphic circuits</strong>, which mimic the activity of biological neurons. Applications are also being considered for high-speed computing, and for new types of logic-in-memory architectures which blur the distinction between processors and RAM.</p>
+<h3 id="rram">RRAM</h3>
+<figure class="margin" id="fig:rram_write"><img src="figures/memristor_rram.svg" alt="Memory array with three rows and two columns. Each cell connects a row wire to a column wire through a diode in series with a memristor. One cell in the middle row is highlighted during a SET operation.">
+<figcaption>
+<span class="num">Figure 95.</span> Portion of an RRAM array showing the bias conditions for a SET operation.
+</figcaption>
+<details><summary>Details of figure 95</summary>
+<p>The selected row wire is low, L, and the other two rows are high, H. The selected column is driven high, H, through a sense resistor, with the sense voltage vs measured at the bottom of the column. Current flows from the column, through the memristor and diode, to the row.</p>
+</details>
+</figure>
+<p>Researchers are currently studying new semiconductor memory technologies that exploit the non-volatility of memristor devices. These are based on a type of memristor called <strong>resistance switching devices</strong>. Resistance-switching memristors are simple structures, often only a few nanometers across. The device has metal plates on the top and bottom, separated by an insulator. The top plate contains a different metal composition from the bottom plate, which allows metal ions to migrate into the insulating material. In this section, we present a simple version of RRAM based on resistance-switching devices. Many other types of memristive RAM are now being researched, so this should be viewed as an introductory example.</p>
+<p>Thanks to the migration of metal ions, when voltage is applied in one direction, a <strong>metal filament</strong> tends to grow into the insulator, which lowers its resistance. When the voltage is reversed, the filament breaks up and restores the high-resistance state of the insulator. Due to the small dimensions of the material, this process can occur very rapidly, so <strong>the device tends to switch quickly between maximum and minimum resistance levels, hence the name “resistance switching device.”</strong></p>
+<p>In order to read and write data from an RRAM array, we can use a simple diode addressing scheme as shown in <a href="#fig:rram_write">Figure 95</a>. Each memristor is connected in series with a diode. At the nanoscale, it’s possible to make the diode “for free”, as it can be made from the wire connections around the memristor. Under normal conditions, all row wires are biased at a “high” voltage level, and all column wires are biased at a “low” voltage, so that every diode is reverse-biased.</p>
+<figure class="margin" id="fig:rram_clear"><img src="figures/memristor_rram_clear.svg" alt="The same memory array during a CLEAR operation. The selected row wire is high, H, and the other two rows are low, L. The selected column is driven low, L, through the sense resistor. Current flows from the row, backward through the diode, through the memristor, to the column.">
+<figcaption>
+<span class="num">Figure 96.</span> Portion of an RRAM array showing the bias conditions for a CLEAR operation.
+</figcaption>
+</figure>
+<p>To drive a forward voltage across the memristor (called a SET operation), we <strong>activate one single memristor by driving its column voltage high and its row voltage low</strong>. This forward biases the diode in that cell only, and exposes the memristor to non-zero forward voltage, which drives it to its minimum-resistance state.</p>
+<p>To drive a reverse voltage across the memristor (called a CLEAR operation), we bias one column connection low, while all other columns are biased high. We then <strong>drive the cell’s row voltage to a very high level, sufficient to exceed the diode’s reverse breakdown voltage.</strong> This exposes the memristor to a non-zero reverse voltage and drives it to its maximum-resistance state.</p>
+<p>To READ the data from a cell, we apply a small forward voltage on the column wire. The memristor then forms a voltage divider with the column’s series resistance, allowing us to measure the memristor’s state by sampling the divider output at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>s</mi></msub><annotation encoding="application/x-tex">v_s</annotation></semantics></math>. A high value implies high-resistance, and a low value implies low-resistance.</p>
+<p>It is possible that the small voltage applied during a READ operation could alter the resistance state within the cell. Fortunately, many resistance-switching memristors are found to exhibit a <strong>threshold effect</strong>, so that their resistance remains undisturbed as long as the applied voltage remains less than some threshold. With that type of device, we can use a READ voltage less than the threshold to perform a <strong>non-destructive read</strong>: defined as measuring the device’s state without disturbing it.</p>
+<p>To simulate an RRAM example, we first modify our memristor model by adding a threshold effect. One way to do this is to insert diodes in series with the integrator’s input. Then the input voltage will have to exceed the diode’s 0.7 V drop in order to influence the integrator’s state. The modified memristor model, and an RRAM demonstration, are given in the netlists below. The demonstration considers only a single RRAM cell.</p>
+<p>The simulation results are shown in <a href="#fig:RRAM_results">Figure 97</a>, which presents three transient signal traces. The top plot shows the column voltage (red), the row voltage (green), and the voltage seen across the memristor (blue). During a SET operation, the memristor voltage spikes to a high value, but then quickly curves downward as the memristor switches into a low-resistance state. During the CLEAR operation, the memristor shows a small negative voltage at first, but then transitions to a larger negative voltage as the device switches to a high-resistance state.</p>
+<p>In between the SET and CLEAR operations, a small, brief pulse is used to READ the memristor’s state. The pulse is kept small in order to stay below the memristor’s threshold, so that the state will not be disturbed. This type of small pulse is often called a <strong>sub-threshold pulse</strong>. The middle plot in <a href="#fig:RRAM_results">Figure 97</a> shows a zoomed view of the READ signals. We see that the voltage across the memristor is higher when it is in a high-resistance state. By measuring the voltage output, we can deduce whether the memristor is in a high or low resistance state, hence revealing the stored value of zero or one.</p>
+<p>The bottom plot in <a href="#fig:RRAM_results">Figure 97</a> shows the integrator state within the memristor model, representing the device’s resistance state. We see that the device switches quickly between saturated high and low levels, and is not disturbed by the sub-threshold READ signal.</p>
+<div class="fullwidth">
+<figure class="netlist"><figcaption>memristor_integrator_model_with_threshold.sp <a href="netlists/memristor_integrator_model_with_threshold.sp" download>Download<span class="sr"> memristor_integrator_model_with_threshold.sp</span></a></figcaption><pre tabindex="0"><code>* Memristor integrator model with threshold
+
+* Generic diode model:
+.model diode d(Is=2.0298e-15, n=1, BV=200)
+
+* Memristor subcircuit model:
+.subckt memristor nplus nminus
+D2 nplus nth diode
+D3 nth nplus diode
+R1 nth n2 100
+C1 n2 n3a 10n ic=0
+
+* Ideal op amp model (dependent v source):
+E1 n3 nmin nmin n2 10000
+
+* Stabilizing RC network at op amp's output:
+R2 n3a n3 1
+C2 n3a 0  10f
+
+* Zener diode to constrain integrator bounds:
+D1 n3a n2a diode
+V1 n2a n2  DC -0.8V
+
+* Nonlinear current source:
+B1 nplus nmin i={-0.0001*(v(n3)-v(nmin))*((v(nplus)-v(nmin)))}
+
+* Stabilizing series resistance:
+R3 nmin nminus 1
+.ends
+</code></pre></figure>
+</div>
+<div class="fullwidth">
+<figure class="netlist"><figcaption>RRAM_threshold.sp <a href="netlists/memristor_RRAM_threshold.sp" download>Download<span class="sr"> memristor_RRAM_threshold.sp</span></a></figcaption><pre tabindex="0"><code>* Memristor resistive RAM demo
+
+* Zener diode model:
+.model zdiode d(Is=2.0298e-15, n=1, BV=5)
+
+* Load the external memristor model:
+.include memristor_integrator_model_with_threshold.sp
+
+* Circuit for one RRAM cell:
+R1 1 2 100
+X1 2 3 memristor
+D1 3 4 zdiode
+
+* VH  is the write-1 pulse
+* VL  is the write-0 pulse
+* Vrd is the read pulse
+VH  1 5 DC 0 PULSE (0 10 00u 10u 10u 400u 2400u)
+VL  4 0 DC 0 PULSE (0 10 1200u 10u 10u 400u 2400u)
+VRd 5 0 DC 0 PULSE (0 1 660u 10u 10u 30u 1200u)
+
+
+* Simulation control commands:
+.control
+tran 100u 20m uic
+
+* Plot write/read/memristor signals:
+plot v(1) v(4) 'v(2)-v(3)'
+
+* Plot model integrator state:
+plot v(X1.n3)-v(X1.nmin)
+
+* Plot read response:
+plot '(v(2)-v(3))*v(5)/3' v(5)
+
+wrdata RRAM_threshold_demo v(1) v(2) v(3) v(4) v(5) X1.n3 X1.nmin
+
+.endc
+.end</code></pre></figure>
+</div>
+<figure class="wide" id="fig:RRAM_results"><img src="figures/memristor_rram_simulation.svg" alt="Three graphs against time from an RRAM simulation: the write voltages, a close view of the read pulses, and the memristor's state.">
+<figcaption>
+<span class="num">Figure 97.</span> RRAM simulation results using the integrator model with threshold. This is only a hypothetical model, but real RRAM circuits show qualitatively similar behavior.
+</figcaption>
+<details><summary>Details of figure 97</summary>
+<p>Top graph: a 10 volt column pulse performs SET, and a 10 volt row pulse performs CLEAR. They alternate, with a 1 volt READ pulse after each one. The memristor voltage is positive during SET and negative during CLEAR.</p>
+<p>Middle graph: during each 1 volt read pulse, the memristor voltage is about 0.1 volts when its resistance is low, after SET, and about 0.4 volts when its resistance is high, after CLEAR.</p>
+<p>Bottom graph: the integrator state switches between two flat levels, −200 volts and 0 volts, and does not change during the read pulses.</p>
+</details>
+</figure>
+<h2 id="exploring-memristor-controversies">Exploring Memristor Controversies</h2>
+<div class="marginnote" role="note">
+<blockquote>
+<p>“There are a lot of misconceptions about memristors floating around that are difficult to correct with only a few explanatory pages.”</p>
+</blockquote>
+<p>– R. Stanley Williams, leader of the HP Labs team <span class="citation" data-cites="williams2014aftermath">(<a href="#ref-williams2014aftermath" role="doc-biblioref">Williams 2014</a>)</span></p>
+</div>
+<p>Memristor theory has generated an unusual amount of debate. Some of the disagreement appears in popular articles and online discussions, but there are also serious criticisms in peer-reviewed journals. This section presents the major arguments, and then offers an interpretation that is consistent with the theory of nonlinear circuits.</p>
+<p>Much of the confusion comes from using one word for three different things:</p>
+<div class="table">
+<table style="width:99%;">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 35%" />
+<col style="width: 35%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Meaning of “memristor”</th>
+<th style="text-align: left;">Definition</th>
+<th style="text-align: left;">Does it exist?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Ideal memristor (Chua, 1971)</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>i</mi></mrow><annotation encoding="application/x-tex">v=M(q)\,i</annotation></semantics></math>, where the resistance depends only on charge</td>
+<td style="text-align: left;">It is a well-defined mathematical model. Whether any physical device obeys it is disputed.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Memristive system (Chua and Kang, 1976)</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>i</mi></mrow><annotation encoding="application/x-tex">v=R(x,i)\,i</annotation></semantics></math>, where the resistance depends on any internal state <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></td>
+<td style="text-align: left;">Yes. Many physical devices are described this way.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Resistance-switching device (HP Labs, 2008, and others)</td>
+<td style="text-align: left;">A physical device, usually a thin film between two metal plates</td>
+<td style="text-align: left;">Yes. These devices are manufactured and sold.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>When you read a claim that “memristors exist” or “memristors do not exist,” the first step is to determine which of these meanings the author has in mind.</p>
+<h3 id="who-deserves-the-credit">Who deserves the credit?</h3>
+<p><strong>The criticism:</strong> Resistance-switching devices existed long before Chua’s theory. Memristive behavior was present in some <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>19</mn><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi></mrow></msup><annotation encoding="application/x-tex">19^{\mathrm{th}}</annotation></semantics></math> century devices, and thin-film resistance switching was studied as early as the 1960s. In 1995, a research group in India described a device similar to the one later reported by HP Labs <span class="citation" data-cites="upadhyaya1995polarity">(<a href="#ref-upadhyaya1995polarity" role="doc-biblioref">Upadhyaya and Chandra 1995</a>)</span>. There was also an earlier device called the “memistor” (note the missing letter “r”), although it has three terminals and is not the same as a memristor <span class="citation" data-cites="Kim_memistor">(<a href="#ref-Kim_memistor" role="doc-biblioref">Kim and Adhikari 2012</a>)</span>.</p>
+<p><strong>Discussion:</strong> These facts are not in dispute. HP Labs did not discover resistance switching, and neither did Chua. Their contribution was to connect ideas. Chua provided a general mathematical framework for devices with resistance memory, and HP Labs proposed that this framework describes resistance-switching films. That connection led to a large body of research, and gave engineers a common language to describe devices that had previously been treated as unrelated curiosities.</p>
+<h3 id="does-the-flux-have-to-be-magnetic">Does the flux have to be magnetic?</h3>
+<div class="marginnote" role="note">
+<blockquote>
+<p>“whatever devices would be discovered without magnetism, none can be the real EM inductor, but the latter is the grounds on which the original real memristor device hypothesis sits.” <span class="citation" data-cites="vongehr2015missing">(<a href="#ref-vongehr2015missing" role="doc-biblioref">Vongehr and Meng 2015</a>)</span></p>
+</blockquote>
+</div>
+<p><strong>The criticism:</strong> Vongehr and Meng argue that Chua’s 1971 hypothesis was motivated by the symmetry between electric charge and magnetic flux. In their view, a “real” memristor must therefore involve magnetic flux, just as a real inductor does. The devices reported in 2008 do not depend on magnetism, so the authors conclude that the missing device has not been found, and is probably impossible. To make their point, they imagine a world with no noticeable magnetism. Circuit theorists in that world could still write down the equation of an inductor, but this would not prove that real inductors exist.</p>
+<p><strong>Discussion:</strong> The authors agree that the <em>ideal memristor</em> is a legitimate concept in circuit theory, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> is simply defined as the integral of voltage. Their question is about which physical device should be considered the historical “missing element.” That is a question about physics and history, and it is separate from the question of whether the circuit model is valid.</p>
+<p>Within circuit theory, the answer is clear. We are working in the lumped limit, with electrically short conductors, so a device is defined entirely by the relationship between <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> at its terminals. The flux linkage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> is the time integral of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>, and it exists for every device in the circuit, including ordinary resistors. It requires no magnetic interpretation. By the same reasoning, if a device had the terminal behavior <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>L</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>i</mi><mi>/</mi><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">v=L\,di/dt</annotation></semantics></math> but contained no magnetic field, we would be correct to analyze it as an inductor. In fact, circuit designers do this regularly: a circuit called a <em>gyrator</em> uses op amps and a capacitor to behave as an inductor.</p>
+<h3 id="is-it-a-fundamental-circuit-element">Is it a fundamental circuit element?</h3>
+<p><strong>The criticism:</strong> Chua described the memristor as the fourth fundamental circuit element. Abraham argues that only the resistor, capacitor and inductor deserve to be called fundamental <span class="citation" data-cites="abraham2018case">(<a href="#ref-abraham2018case" role="doc-biblioref">Abraham 2018</a>)</span>. In his analysis, a fundamental element must be linear, passive, and impossible to construct from the others. He argues that the memristor duplicates the role of the resistor, since both relate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, and that its hysteresis requires an active mechanism. He does not claim that the devices are fictitious, or that they are not useful.</p>
+<p><strong>Discussion:</strong> This is mainly a disagreement about the word “fundamental.” If a fundamental element must be linear, then the memristor is excluded immediately: when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> is constant, the memristor is just an ordinary resistor. Chua’s argument belongs to <em>nonlinear</em> circuit theory. There, the memristor is distinct in the sense that no network of linear resistors, capacitors and inductors can reproduce its behavior. Both statements can be true. For the purposes of circuit analysis, nothing depends on which definition you prefer.</p>
+<h3 id="are-resistance-switching-devices-really-memristors">Are resistance-switching devices really memristors?</h3>
+<p><strong>The criticism:</strong> In 2011, Chua proposed that <em>all</em> two-terminal non-volatile memories based on resistance switching should be called memristors, regardless of the material or the physical mechanism <span class="citation" data-cites="chua2011resistance">(<a href="#ref-chua2011resistance" role="doc-biblioref">Chua 2011</a>)</span>. Critics object that this changes the original definition. Pershin and Di Ventra pointed out that a pinched hysteresis loop is not sufficient evidence, and they proposed a stricter test. A memristor is placed in series with a capacitor, and a voltage signal is applied. The same current flows through both devices, so if the capacitor’s charge returns to its initial value, then the net charge through the memristor is zero. An ideal memristor must therefore return to its initial resistance <span class="citation" data-cites="pershin2018simple">(<a href="#ref-pershin2018simple" role="doc-biblioref">Pershin and Di Ventra 2018</a>)</span>. When this test was applied to several resistance-switching devices, including commercial samples, none of them passed <span class="citation" data-cites="kim2019experimental">(<a href="#ref-kim2019experimental" role="doc-biblioref">Kim et al. 2019</a>)</span>.</p>
+<p><strong>Discussion:</strong> This criticism is correct, and it is important to understand what it means. The tested devices are not <em>ideal</em> memristors, because their resistance does not depend only on charge. They can still be described as <em>memristive systems</em>.</p>
+<p>Is it a problem that no device is ideal? In one sense, no. There is no ideal capacitor either: a real capacitor slowly loses its charge, and it breaks down if the voltage is too high. But we should be careful with this comparison. A good capacitor comes very close to the ideal model, so we can treat its imperfections as small corrections. In resistance-switching devices, the departure from the ideal model is not small. Most of them have a threshold, and small signals produce almost no change in the resistance. This is the reason why we added a threshold to the RRAM model in this chapter. <strong>For design work, use a model that includes the device’s actual state variables, and do not expect the ideal equation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>i</mi></mrow><annotation encoding="application/x-tex">v=M(q)\,i</annotation></semantics></math> to be accurate.</strong></p>
+<figure class="margin" id="fig:diode_types"><img src="figures/memristors_diode_types.svg" alt="Eight diode symbols: generic, Schottky, Zener, tunnel, photodiode, LED, varactor and vacuum tube. All except the tube use the same triangle-and-bar symbol with a small variation.">
+<figcaption>
+<span class="num">Figure 98.</span> Many types of diodes, with distinct internal physics. All are classified by a single unifying concept.
+</figcaption>
+</figure>
+<p>There is a good precedent for using one name to describe a broad class of devices. The word <strong>diode</strong> originally referred to a vacuum tube with a heated cathode. The same name was later applied to semiconductor devices that operate on very different physical principles. Today we recognize many types of diodes, some of which are shown in <a href="#fig:diode_types">Figure 98</a>. Another example is the <strong>Zener diode</strong>. Zener proposed that reverse breakdown is caused by quantum tunneling <span class="citation" data-cites="zener1934theory">(<a href="#ref-zener1934theory" role="doc-biblioref">Zener 1934</a>)</span>. We now know that when the breakdown voltage is greater than about 5 V, <em>avalanche ionization</em> is the primary mechanism, but we still use the name “Zener diode” for both types. These names are useful because they describe what a device <em>does at its terminals</em>. When we need to know <em>how it works</em>, for example to predict its temperature dependence or its reliability, then we need the more specific physical description.</p>
+<h3 id="does-the-mathematics-prove-that-memristors-exist">Does the mathematics prove that memristors exist?</h3>
+<div class="marginnote" role="note">
+<blockquote>
+<p>“Mathematics is an experimental science, and definitions do not come first, but later on.”</p>
+</blockquote>
+<p>– Oliver Heaviside, on his operational methods for circuit analysis</p>
+</div>
+<p><strong>The criticism:</strong> The memristor was predicted from a symmetry argument. Some skeptics object that a gap in a table of equations is not evidence for a physical device.</p>
+<p><strong>Discussion:</strong> The skeptics are right about this point. Circuit theory tells us which behaviors are <em>consistent</em> with KVL, KCL and conservation of energy, and it predicts the properties that a memristor would have. It does not guarantee that nature provides a material with those properties. Only an experiment can do that.</p>
+<p>On the other hand, a theoretical prediction does not have to be guaranteed in order to be useful. The theory told researchers what to look for, and it made specific claims that could be tested: the hysteresis curve must pass through the origin, and the loop must become narrower at high frequency. The test proposed by Pershin and Di Ventra is another prediction derived from the same theory. This is how a scientific theory is supposed to work. It makes predictions that are precise enough to be proven wrong.</p>
+<h3 id="can-the-memory-be-permanent">Can the memory be permanent?</h3>
+<p><strong>The criticism:</strong> Meuffels and Soni argue that the model proposed by HP Labs conflicts with electrochemistry and thermodynamics <span class="citation" data-cites="meuffels2012fundamental">(<a href="#ref-meuffels2012fundamental" role="doc-biblioref">Meuffels and Soni 2012</a>)</span>. (Their article is posted on arXiv, which does not use peer review.) Differences in chemical concentration tend to disappear over time because of diffusion. They also argue that a device should not be able to change its stored information for an arbitrarily small energy cost, as the HP Labs equations would allow.</p>
+<p><strong>Discussion:</strong> These are serious objections to a specific <em>model</em>. In an ideal memristor, any current changes the state, no matter how small. The random currents caused by thermal noise would then gradually disturb the stored value. A practical memory device needs an energy barrier that protects its state, and this barrier is what produces a switching threshold. Even then, the stored state eventually fades. The same is true for the charge stored in Flash memory. The practical question is whether the information lasts long enough to be useful, and that question is answered by measuring each device.</p>
+<h3 id="a-working-interpretation">A Working Interpretation</h3>
+<p>For the purpose of circuit analysis, these points are enough to use memristor theory correctly:</p>
+<ol type="1">
+<li>Circuit theory applies when the circuit is electrically short. In this limit, devices are defined by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> at their terminals, and no field interpretation is needed.</li>
+<li>The quantities <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> are the time integrals of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>. They do not have to correspond to a stored magnetic flux or a stored charge.</li>
+<li>The ideal memristor is a valid nonlinear circuit model. It is an idealization, and no physical device has been generally accepted as an example of it.</li>
+<li>Real devices with resistance memory are described as memristive systems, with state variables that depend on the physics of the device.</li>
+<li>A pinched hysteresis loop indicates that a device has resistance memory. It does not prove that the device is an ideal memristor.</li>
+<li>Circuit theory describes <em>what</em> a device does. It does not explain <em>how</em> the device works, and it cannot replace device physics.</li>
+</ol>
+<h3 id="conclusion">Conclusion</h3>
+<p>Memristors are an active area of research in both theory and experiment. This chapter has introduced only the most basic facts. The controversies are worth studying because they show the difference between a mathematical model, a class of devices that approximately follow the model, and the physical mechanism inside a particular device. That distinction applies to every component in this book.</p>
+<p>You can gain direct experience by experimenting with a resistance-switching sample chip from a supplier such as <a href="http://knowm.org">Knowm</a>, or by <a href="http://www.sparkbangbuzz.com/els/coherer-el.htm">constructing a replica coherer device</a>. More advanced memristors are dangerous to manufacture without proper facilities, so students are urged to exercise caution in their explorations.</p>
+<h2 id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-abraham2018case" class="csl-entry" role="listitem">
+Abraham, Isaac. 2018. <span>“The Case for Rejecting the Memristor as a Fundamental Circuit Element.”</span> <em>Scientific Reports</em> 8: 10972. <a href="https://doi.org/10.1038/s41598-018-29394-7">https://doi.org/10.1038/s41598-018-29394-7</a>.
+</div>
+<div id="ref-chua2011resistance" class="csl-entry" role="listitem">
+Chua, Leon. 2011. <span>“Resistance Switching Memories Are Memristors.”</span> <em>Applied Physics A</em> 102: 765–83. <a href="https://doi.org/10.1007/s00339-011-6264-9">https://doi.org/10.1007/s00339-011-6264-9</a>.
+</div>
+<div id="ref-chua1971memristor" class="csl-entry" role="listitem">
+Chua, Leon O. 1971. <span>“Memristor-the Missing Circuit Element.”</span> <em>Circuit Theory, IEEE Transactions on</em> 18 (5): 507–19.
+</div>
+<div id="ref-chua1976memristive" class="csl-entry" role="listitem">
+Chua, Leon O, and Sung Mo Kang. 1976. <span>“Memristive Devices and Systems.”</span> <em>Proceedings of the IEEE</em> 64 (2): 209–23.
+</div>
+<div id="ref-Gale_flux_2014" class="csl-entry" role="listitem">
+Gale, E. 2014. <span>“The Memory-Conservation Theory of Memristance.”</span> <em>Computer Modelling and Simulation (UKSim), 2014 UKSim-AMSS 16th International Conference on</em>, 599–604. <a href="https://doi.org/10.1109/UKSim.2014.57">https://doi.org/10.1109/UKSim.2014.57</a>.
+</div>
+<div id="ref-Kim_memistor" class="csl-entry" role="listitem">
+Kim, H., and S. Prasad Adhikari. 2012. <span>“Memistor Is Not Memristor [Express Letters].”</span> <em>IEEE Circuits and Systems Magazine</em> 12 (1): 75–78. <a href="https://doi.org/10.1109/MCAS.2011.2181100">https://doi.org/10.1109/MCAS.2011.2181100</a>.
+</div>
+<div id="ref-kim2019experimental" class="csl-entry" role="listitem">
+Kim, Jinsun, Yuriy V Pershin, Ming Yin, Timir Datta, and Massimiliano Di Ventra. 2019. <span>“An Experimental Proof That Resistance-Switching Memory Cells Are Not Memristors.”</span> <em>arXiv Preprint arXiv:1909.07238</em>.
+</div>
+<div id="ref-Lin_2015" class="csl-entry" role="listitem">
+Lin, D., L. Chua, and S. Y. Hui. 2015. <span>“The First Man-Made Memristor: Circa 1801 [Scanning Our Past].”</span> <em>Proceedings of the IEEE</em> 103 (1): 131–36. <a href="https://doi.org/10.1109/JPROC.2014.2374754">https://doi.org/10.1109/JPROC.2014.2374754</a>.
+</div>
+<div id="ref-meuffels2012fundamental" class="csl-entry" role="listitem">
+Meuffels, Paul, and Rohit Soni. 2012. <span>“Fundamental Issues and Problems in the Realization of Memristors.”</span> <em>arXiv Preprint arXiv:1207.7319</em>.
+</div>
+<div id="ref-pershin2018simple" class="csl-entry" role="listitem">
+Pershin, Yuriy V, and Massimiliano Di Ventra. 2018. <span>“A Simple Test for Ideal Memristors.”</span> <em>Journal of Physics D: Applied Physics</em> 52: 01LT01. <a href="https://doi.org/10.1088/1361-6463/aae680">https://doi.org/10.1088/1361-6463/aae680</a>.
+</div>
+<div id="ref-prodromakis2012two" class="csl-entry" role="listitem">
+Prodromakis, Themistoklis, Christofer Toumazou, and Leon Chua. 2012. <span>“Two Centuries of Memristors.”</span> <em>Nature Materials</em> 11 (6): 478–81.
+</div>
+<div id="ref-strukov2008missing" class="csl-entry" role="listitem">
+Strukov, Dmitri B, Gregory S Snider, Duncan R Stewart, and R Stanley Williams. 2008. <span>“The Missing Memristor Found.”</span> <em>Nature</em> 453 (7191): 80–83.
+</div>
+<div id="ref-upadhyaya1995polarity" class="csl-entry" role="listitem">
+Upadhyaya, HM, and Suresh Chandra. 1995. <span>“Polarity-Dependent Memory Switching Effects in the Ti/CdxPb1-xS/Ag System.”</span> <em>Semiconductor Science and Technology</em> 10 (3): 332.
+</div>
+<div id="ref-vongehr2015missing" class="csl-entry" role="listitem">
+Vongehr, Sascha, and Xiangkang Meng. 2015. <span>“The Missing Memristor Has Not Been Found.”</span> <em>Scientific Reports</em> 5.
+</div>
+<div id="ref-williams2014aftermath" class="csl-entry" role="listitem">
+Williams, R Stanley. 2014. <span>“Aftermath of Finding the Memristor.”</span> In <em>Memristor Networks</em>. Springer.
+</div>
+<div id="ref-zener1934theory" class="csl-entry" role="listitem">
+Zener, Clarence. 1934. <span>“A Theory of the Electrical Breakdown of Solid Dielectrics.”</span> <em>Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and Physical Character</em> 145 (855): 523–29.
+</div>
+</div>
+</main>
+<footer>
+<nav aria-label="Previous and next chapter">
+<a rel="prev" href="diodes.html">Previous: Diodes</a>
+<a rel="next" href="mosfets.html">Next: MOSFETs</a>
+</nav>
+<p>© Chris Winstead. Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>.
+<a href="index.html#accessibility">Accessibility</a></p>
+</footer>
+<script>
+// Equations, tables and netlists that are too wide for the screen scroll sideways.
+// Make those, and only those, reachable with the Tab key.
+function reach() {
+  document.querySelectorAll('.eq, .table, pre').forEach(function (e) {
+    if (e.scrollWidth > e.clientWidth + 1) e.tabIndex = 0; else e.removeAttribute('tabindex');
+  });
+}
+addEventListener('load', reach); addEventListener('resize', reach);
+</script>
+</body>
+</html>

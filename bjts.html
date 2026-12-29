@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Bipolar Junction Transistors – Microelectronics</title>
+<meta name="author" content="Chris Winstead">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+<p class="book"><a href="index.html">Microelectronics</a></p>
+<nav aria-label="Chapters">
+<ul>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="opamps.html">2. Operational Amplifier Circuits</a></li>
+<li><a href="diodes.html">3. Diodes</a></li>
+<li><a href="memristors.html">4. Memristors</a></li>
+<li><a href="mosfets.html">5. MOSFETs</a></li>
+<li aria-current="page"><a href="bjts.html">6. Bipolar Junction Transistors</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<h1><span class="num">Chapter 6.</span> Bipolar Junction Transistors</h1>
+<nav class="toc" aria-label="In this chapter">
+<h2>In this chapter</h2>
+<ul>
+<li><a href="#why-learn-another-transistor" id="toc-why-learn-another-transistor">Why learn another transistor?</a></li>
+<li><a href="#bjt-operating-modes" id="toc-bjt-operating-modes">BJT Operating Modes</a>
+<ul>
+<li><a href="#the-active-mode" id="toc-the-active-mode">The active mode</a></li>
+<li><a href="#the-0.7-v-model" id="toc-the-0.7-v-model">The 0.7 V model</a></li>
+<li><a href="#the-early-effect" id="toc-the-early-effect">The Early effect</a></li>
+</ul></li>
+<li><a href="#small-signal-model" id="toc-small-signal-model">Small-Signal Model</a>
+<ul>
+<li><a href="#comparison-with-the-mosfet" id="toc-comparison-with-the-mosfet">Comparison with the MOSFET</a></li>
+</ul></li>
+<li><a href="#biasing-a-bjt" id="toc-biasing-a-bjt">Biasing a BJT</a></li>
+<li><a href="#bjt-amplifier-configurations" id="toc-bjt-amplifier-configurations">BJT Amplifier Configurations</a>
+<ul>
+<li><a href="#a-useful-rule" id="toc-a-useful-rule">A useful rule</a></li>
+<li><a href="#emitter-follower" id="toc-emitter-follower">Emitter follower</a></li>
+<li><a href="#current-mirror" id="toc-current-mirror">Current mirror</a></li>
+</ul></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+</ul>
+</nav>
+<h2 id="why-learn-another-transistor">Why learn another transistor?</h2>
+<p>Most integrated circuits are made with MOSFETs, so we studied MOSFETs first. The <strong>bipolar junction transistor (BJT)</strong> is an older device, and it is still used where its special properties are valuable:</p>
+<ul>
+<li>For the same bias current, a BJT has a much larger transconductance than a typical MOSFET. This makes it a good choice for low-noise amplifiers and for driving heavy loads.</li>
+<li>Its base-emitter voltage is very predictable, and changes with temperature in a known way. Precision voltage references and temperature sensors depend on this property, even in chips where everything else is made with MOSFETs.</li>
+<li>Discrete BJTs are inexpensive, and are less easily damaged by static electricity than MOSFETs. This makes them convenient in the laboratory.</li>
+</ul>
+<p>The good news is that nearly everything we learned about MOSFET amplifiers also applies to BJT amplifiers. The bias calculations are different, but the small-signal model has the same structure, with <strong>one additional resistor</strong>.</p>
+<h2 id="bjt-operating-modes">BJT Operating Modes</h2>
+<figure class="margin" id="fig:bjt_symbols"><img src="figures/bjt_symbols.svg" alt="NPN and PNP transistor symbols. NPN: base on the left, collector at the top, emitter at the bottom with an arrow pointing away from the base. Base current flows in, and collector and emitter currents flow down. PNP: emitter at the top with an arrow pointing toward the base, collector at the bottom. Base current flows out, and emitter and collector currents flow down.">
+<figcaption>
+<span class="num">Figure 153.</span> NPN and PNP device symbols. The arrow is always on the emitter, and points in the direction of current flow.
+</figcaption>
+</figure>
+<p>A BJT has three terminals: the <strong>base (B)</strong>, <strong>collector (C)</strong> and <strong>emitter (E)</strong>. They correspond to the gate, drain and source of a MOSFET. There are two complementary types. The <strong>NPN</strong> device behaves like an NMOS device, and the <strong>PNP</strong> device behaves like a PMOS device.</p>
+<p>Internally, a BJT contains two PN junctions that share a very thin base layer: one between the base and emitter, and one between the base and collector. The device’s operating mode depends on whether the base-emitter (B-E) and base-collector (B-C) junctions are forward biased:</p>
+<div class="table">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Mode</th>
+<th style="text-align: left;">B-E</th>
+<th style="text-align: left;">B-C</th>
+<th style="text-align: left;">Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Cutoff</td>
+<td style="text-align: left;">OFF</td>
+<td style="text-align: left;">OFF</td>
+<td style="text-align: left;">Open circuit</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Active</strong></td>
+<td style="text-align: left;">ON</td>
+<td style="text-align: left;">OFF</td>
+<td style="text-align: left;">Current source, used for amplifiers</td>
+</tr>
+<tr>
+<td style="text-align: left;">Saturation</td>
+<td style="text-align: left;">ON</td>
+<td style="text-align: left;">ON</td>
+<td style="text-align: left;">Closed switch, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>C</mi><mi>E</mi></mrow></msub><mo>≈</mo><mn>0.2</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">v_{CE}\approx0.2\,\mathrm{V}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="marginnote" role="note">
+<p><strong>Be careful</strong></p>
+<p>The word “saturation” has a <strong>different meaning</strong> for BJTs. A BJT in saturation is like a MOSFET in <em>triode</em>. A BJT in the active mode is like a MOSFET in <em>saturation</em>.</p>
+</div>
+<p>In this chapter we will write the equations for NPN devices. For PNP devices, the same equations apply when the voltages are measured in the opposite direction, i.e. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>E</mi><mi>B</mi></mrow></msub><annotation encoding="application/x-tex">v_{EB}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>E</mi><mi>C</mi></mrow></msub><annotation encoding="application/x-tex">v_{EC}</annotation></semantics></math> instead of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><annotation encoding="application/x-tex">v_{BE}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>C</mi><mi>E</mi></mrow></msub><annotation encoding="application/x-tex">v_{CE}</annotation></semantics></math>.</p>
+<h3 id="the-active-mode">The active mode</h3>
+<p>In the active mode, the base-emitter junction acts as a forward-biased diode. The emitter releases charge carriers into the base. Since the base is very thin, nearly all of them pass straight through and are swept into the collector. As a result, the collector current is an exponential function of the base-emitter voltage, just like a diode’s current:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>C</mi></msub><mo>=</mo><msub><mi>I</mi><mi>S</mi></msub><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>v</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><msub><mi>U</mi><mi>T</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">i_C = I_S \exp\left(\frac{v_{BE}}{U_T}\right),</annotation></semantics></math></span>
+where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>S</mi></msub><annotation encoding="application/x-tex">I_S</annotation></semantics></math> is the scale current and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>T</mi></msub><mo>≈</mo><mn>26</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">U_T\approx26\,\mathrm{mV}</annotation></semantics></math> is the thermal voltage. Note that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mi>C</mi></msub><annotation encoding="application/x-tex">i_C</annotation></semantics></math> depends on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><annotation encoding="application/x-tex">v_{BE}</annotation></semantics></math>, but not on the collector voltage. <strong>The BJT is a voltage-controlled current source</strong>, like the MOSFET.</p>
+<p>A small fraction of the carriers do not reach the collector. They produce a <strong>base current</strong> that is proportional to the collector current:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>B</mi></msub><mo>=</mo><mfrac><msub><mi>i</mi><mi>C</mi></msub><mi>β</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">i_B = \frac{i_C}{\beta}.</annotation></semantics></math></span>
+The parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> is called the <strong>current gain</strong>, and is typically between 50 and 300. It varies widely between devices with the same part number, and also changes with temperature, so <strong>a good design should not depend on the precise value of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>.</strong> Finally, KCL requires that
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>E</mi></msub><mo>=</mo><msub><mi>i</mi><mi>C</mi></msub><mo>+</mo><msub><mi>i</mi><mi>B</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>β</mi><mo>+</mo><mn>1</mn></mrow><mi>β</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>i</mi><mi>C</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">i_E = i_C + i_B = \left(\frac{\beta+1}{\beta}\right) i_C.</annotation></semantics></math></span>
+Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> is large, we often use the approximation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>E</mi></msub><mo>≈</mo><msub><mi>i</mi><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">i_E\approx i_C</annotation></semantics></math>.</p>
+<h3 id="the-0.7-v-model">The 0.7 V model</h3>
+<p>Since the exponential is so steep, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><annotation encoding="application/x-tex">v_{BE}</annotation></semantics></math> hardly changes over the useful range of currents. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mi>C</mi></msub><annotation encoding="application/x-tex">i_C</annotation></semantics></math> increases by a factor of ten, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><annotation encoding="application/x-tex">v_{BE}</annotation></semantics></math> increases by only <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>T</mi></msub><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>60</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">U_T\ln\left(10\right)\approx60\,\mathrm{mV}</annotation></semantics></math>. For bias calculations we can therefore use the same constant voltage drop that we used for diodes:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><mo>≈</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi><mspace width="2.0em"></mspace><mtext mathvariant="normal">(active mode)</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">V_{BE}\approx 0.7\,\mathrm{V} \qquad \text{(active mode)}.</annotation></semantics></math></span>
+After solving the circuit, verify that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>C</mi><mi>E</mi></mrow></msub><mo>&gt;</mo><mn>0.2</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">V_{CE} &gt; 0.2\,\mathrm{V}</annotation></semantics></math>. If it is not, then the device is really in saturation and the solution is not valid.</p>
+<h3 id="the-early-effect">The Early effect</h3>
+<figure class="margin" id="fig:bjt_curves"><img src="figures/bjt_curves.svg" alt="Graph of collector current against vCE from 0 to 5 volts for three base currents. Each curve rises steeply until about 0.2 volts, and then is nearly flat with a slight upward slope. The levels at 5 volts are 0.28 milliamperes for a base current of 2.5 microamperes, 0.55 for 5 microamperes, and 1.1 for 10 microamperes.">
+<figcaption>
+<span class="num">Figure 154.</span> Collector current for three values of base current, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\beta=100</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>=</mo><mn>50</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">V_A=50\,\mathrm{V}</annotation></semantics></math>.
+</figcaption>
+</figure>
+<p>In a real BJT, the collector current rises slightly as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>C</mi><mi>E</mi></mrow></msub><annotation encoding="application/x-tex">v_{CE}</annotation></semantics></math> increases, as shown in <a href="#fig:bjt_curves">Figure 154</a>. This is called the <strong>Early effect</strong>, and it is analogous to channel length modulation in a MOSFET:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>C</mi></msub><mo>=</mo><msub><mi>I</mi><mi>S</mi></msub><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>v</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><msub><mi>U</mi><mi>T</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><msub><mi>v</mi><mrow><mi>C</mi><mi>E</mi></mrow></msub><msub><mi>V</mi><mi>A</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">i_C = I_S \exp\left(\frac{v_{BE}}{U_T}\right)\left(1+\frac{v_{CE}}{V_A}\right).</annotation></semantics></math></span>
+The parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>A</mi></msub><annotation encoding="application/x-tex">V_A</annotation></semantics></math> is called the <strong>Early voltage</strong>. It plays the same role as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">1/\lambda</annotation></semantics></math> in the MOSFET model.</p>
+<h2 id="small-signal-model">Small-Signal Model</h2>
+<figure class="margin" id="fig:bjt_small_signal"><img src="figures/bjt_small_signal.svg" alt="Hybrid-pi model. Resistor rπ connects base to emitter, and the voltage across it is vbe. A dependent current source gm times vbe points from collector to emitter, in parallel with resistor ro.">
+<figcaption>
+<span class="num">Figure 155.</span> Small-signal equivalent circuit for a BJT, known as the hybrid-pi model.
+</figcaption>
+</figure>
+<p>To obtain the small-signal model, we differentiate the device equation at the DC operating point, as we did for the MOSFET:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>g</mi><mi>m</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≜</mo><msub><mrow><mfrac><mrow><mi>d</mi><mspace width="0.167em"></mspace><msub><mi>i</mi><mi>C</mi></msub></mrow><mrow><mi>d</mi><mspace width="0.167em"></mspace><msub><mi>v</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub></mrow></mfrac><mo stretchy="true" form="postfix">|</mo></mrow><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">C</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>I</mi><mi>C</mi></msub><msub><mi>U</mi><mi>T</mi></msub></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>r</mi><mi>o</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≜</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mrow><mfrac><mrow><mi>d</mi><mspace width="0.167em"></mspace><msub><mi>i</mi><mi>C</mi></msub></mrow><mrow><mi>d</mi><mspace width="0.167em"></mspace><msub><mi>v</mi><mrow><mi>C</mi><mi>E</mi></mrow></msub></mrow></mfrac><mo stretchy="true" form="postfix">|</mo></mrow><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">C</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>≈</mo><mfrac><msub><mi>V</mi><mi>A</mi></msub><msub><mi>I</mi><mi>C</mi></msub></mfrac></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+g_m &amp;\triangleq \left.\frac{d\,i_C}{d\,v_{BE}}\right|_{\mathrm{DC}} = \frac{I_C}{U_T}\\
+r_o &amp;\triangleq \left(\left.\frac{d\,i_C}{d\,v_{CE}}\right|_{\mathrm{DC}}\right)^{-1} \approx \frac{V_A}{I_C}
+\end{aligned}</annotation></semantics></math></span>
+There is one new parameter. Since the base draws current, we need a resistance to represent the relationship between <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>b</mi><mi>e</mi></mrow></msub><annotation encoding="application/x-tex">v_{be}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mi>b</mi></msub><annotation encoding="application/x-tex">i_b</annotation></semantics></math>:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>≜</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mrow><mfrac><mrow><mi>d</mi><mspace width="0.167em"></mspace><msub><mi>i</mi><mi>B</mi></msub></mrow><mrow><mi>d</mi><mspace width="0.167em"></mspace><msub><mi>v</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub></mrow></mfrac><mo stretchy="true" form="postfix">|</mo></mrow><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">C</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><mfrac><mi>β</mi><msub><mi>g</mi><mi>m</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">r_\pi \triangleq \left(\left.\frac{d\,i_B}{d\,v_{BE}}\right|_{\mathrm{DC}}\right)^{-1} = \frac{\beta}{g_m}.</annotation></semantics></math></span>
+The result is the <strong>hybrid-pi model</strong> shown in <a href="#fig:bjt_small_signal">Figure 155</a>. It is the MOSFET model with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>π</mi></msub><annotation encoding="application/x-tex">r_\pi</annotation></semantics></math> added between the base and emitter. If we let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">\beta\rightarrow\infty</annotation></semantics></math>, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">r_\pi\rightarrow\infty</annotation></semantics></math>, and the two models are identical.</p>
+<h3 id="comparison-with-the-mosfet">Comparison with the MOSFET</h3>
+<p>Suppose that both types of device are biased at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mrow><annotation encoding="application/x-tex">0.5\,\mathrm{mA}</annotation></semantics></math>. The BJT has <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\beta=100</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>=</mo><mn>50</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">V_A=50\,\mathrm{V}</annotation></semantics></math>, and the MOSFET has <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>500</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">μ</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">/</mi><msup><mi mathvariant="normal">V</mi><mn mathvariant="normal">2</mn></msup></mrow></mrow><annotation encoding="application/x-tex">k=500\,\mathrm{\mu A/V^2}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.02</mn><mspace width="0.167em"></mspace><msup><mi mathvariant="normal">V</mi><mrow><mi mathvariant="normal">−</mi><mn mathvariant="normal">1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\lambda=0.02\,\mathrm{V^{-1}}</annotation></semantics></math>.</p>
+<div class="table">
+<table>
+<colgroup>
+<col style="width: 26%" />
+<col style="width: 36%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">BJT</th>
+<th style="text-align: left;">MOSFET</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Transconductance</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>m</mi></msub><mo>=</mo><msub><mi>I</mi><mi>C</mi></msub><mi>/</mi><msub><mi>U</mi><mi>T</mi></msub><mo>=</mo><mn>19.2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">g_m = I_C/U_T = 19.2\,\mathrm{mA/V}</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>m</mi></msub><mo>=</mo><msqrt><mrow><mn>2</mn><mi>k</mi><msub><mi>I</mi><mi>D</mi></msub></mrow></msqrt><mo>=</mo><mn>0.707</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">g_m = \sqrt{2kI_D} = 0.707\,\mathrm{mA/V}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">Output resistance</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>o</mi></msub><mo>=</mo><msub><mi>V</mi><mi>A</mi></msub><mi>/</mi><msub><mi>I</mi><mi>C</mi></msub><mo>=</mo><mn>100</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">r_o = V_A/I_C = 100\,\mathrm{k\Omega }</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>o</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><msub><mi>I</mi><mi>D</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>100</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">r_o = 1/(\lambda I_D) = 100\,\mathrm{k\Omega }</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">Input resistance</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>=</mo><mi>β</mi><mi>/</mi><msub><mi>g</mi><mi>m</mi></msub><mo>=</mo><mn>5.2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">r_\pi = \beta/g_m = 5.2\,\mathrm{k\Omega }</annotation></semantics></math></td>
+<td style="text-align: left;">Infinite</td>
+</tr>
+<tr>
+<td style="text-align: left;">Intrinsic gain</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>m</mi></msub><msub><mi>r</mi><mi>o</mi></msub><mo>=</mo><msub><mi>V</mi><mi>A</mi></msub><mi>/</mi><msub><mi>U</mi><mi>T</mi></msub><mo>=</mo><mn>1920</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">g_m r_o = V_A/U_T = 1920\,\mathrm{V/V}</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>m</mi></msub><msub><mi>r</mi><mi>o</mi></msub><mo>=</mo><mn>70.7</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">g_m r_o = 70.7\,\mathrm{V/V}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>This comparison shows the main tradeoff. <strong>The BJT has a much higher gain, but it has a finite input resistance.</strong> Also notice that the BJT’s transconductance depends only on the bias current. It does not depend on the size of the device or on any manufacturing parameters. In addition, the BJT’s intrinsic gain does not depend on the bias current, because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>C</mi></msub><annotation encoding="application/x-tex">I_C</annotation></semantics></math> cancels.</p>
+<div class="marginnote" role="note">
+<p><strong>How small is small?</strong></p>
+<p>The linear model is accurate when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>b</mi><mi>e</mi></mrow></msub><mo>≪</mo><msub><mi>U</mi><mi>T</mi></msub></mrow><annotation encoding="application/x-tex">v_{be}\ll U_T</annotation></semantics></math>. In practice, the signal amplitude between the base and emitter should be no more than about 5 mV.</p>
+</div>
+<h2 id="biasing-a-bjt">Biasing a BJT</h2>
+<figure class="margin" id="fig:bjt_ce"><img src="figures/bjt_common_emitter.svg" alt="Common-emitter amplifier with an NPN transistor. R1 connects the supply VCC to the base, and R2 connects the base to ground. RC connects VCC to the collector, which is vOUT. RE connects the emitter to ground, with capacitor CE in parallel. The signal source vin drives the base through capacitor CC.">
+<figcaption>
+<span class="num">Figure 156.</span> Common-emitter amplifier with a four-resistor bias network.
+</figcaption>
+</figure>
+<p>Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mi>C</mi></msub><annotation encoding="application/x-tex">i_C</annotation></semantics></math> is so sensitive to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><annotation encoding="application/x-tex">v_{BE}</annotation></semantics></math>, it is not practical to bias a BJT by applying a fixed voltage directly between the base and emitter. An error of only <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">18\,\mathrm{mV}</annotation></semantics></math> would double the current. Instead we use a degeneration resistor, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>E</mi></msub><annotation encoding="application/x-tex">R_E</annotation></semantics></math>, in the <strong>four-resistor bias network</strong> shown in <a href="#fig:bjt_ce">Figure 156</a>.</p>
+<p>To analyze this circuit, first replace the voltage divider by its Thévenin equivalent:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo>=</mo><msub><mi>V</mi><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">C</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>R</mi><mn>2</mn></msub><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>R</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo>=</mo><msub><mi>R</mi><mn>1</mn></msub><mo>∥</mo><msub><mi>R</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">V_{BB} = V_{\mathrm{CC}}\left(\frac{R_2}{R_1+R_2}\right), \qquad R_{BB} = R_1 \parallel R_2.</annotation></semantics></math></span>
+Next, apply KVL around the loop that includes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><annotation encoding="application/x-tex">R_{BB}</annotation></semantics></math>, the base-emitter junction and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>E</mi></msub><annotation encoding="application/x-tex">R_E</annotation></semantics></math>. Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>E</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>I</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">I_E=(\beta+1)I_B</annotation></semantics></math>,
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>V</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>I</mi><mi>B</mi></msub><msub><mi>R</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo>+</mo><msub><mi>V</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>I</mi><mi>B</mi></msub><msub><mi>R</mi><mi>E</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo>⇒</mo><msub><mi>I</mi><mi>C</mi></msub><mo>=</mo><mi>β</mi><msub><mi>I</mi><mi>B</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>β</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo>−</mo><msub><mi>V</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><msub><mi>R</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>R</mi><mi>E</mi></msub></mrow></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+V_{BB} &amp;= I_B R_{BB} + V_{BE} + (\beta+1) I_B R_E \\
+\Rightarrow I_C = \beta I_B &amp;= \frac{\beta\left(V_{BB}-V_{BE}\right)}{R_{BB}+(\beta+1)R_E}.
+\end{aligned}</annotation></semantics></math></span>
+If we choose the resistors so that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo>≪</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>R</mi><mi>E</mi></msub></mrow><annotation encoding="application/x-tex">R_{BB} \ll (\beta+1)R_E</annotation></semantics></math>, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>C</mi></msub><mo>≈</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo>−</mo><msub><mi>V</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msub><mi>R</mi><mi>E</mi></msub></mrow><annotation encoding="application/x-tex">I_C\approx\left(V_{BB}-V_{BE}\right)/R_E</annotation></semantics></math> and <strong>the bias current does not depend on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></strong>. This is the same benefit that we saw for source degeneration in MOSFET amplifiers.</p>
+<section class="box example" id="ex:bjt_bias" aria-labelledby="ex:bjt_bias-t">
+<h3 class="unnumbered unlisted" id="ex:bjt_bias-t"><span class="num">Example 31</span> <span class="title">Four-resistor bias network</span></h3>
+<p>Suppose the amplifier in <a href="#fig:bjt_ce">Figure 156</a> has <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">C</mi></mrow></msub><mo>=</mo><mn>5</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">V_{\mathrm{CC}}=5\,\mathrm{V}</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>=</mo><mn>36</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">R_1=36\,\mathrm{k\Omega }</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>2</mn></msub><mo>=</mo><mn>12</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">R_2=12\,\mathrm{k\Omega }</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>C</mi></msub><mo>=</mo><mn>4</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">R_C=4\,\mathrm{k\Omega }</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>E</mi></msub><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">R_E=1\,\mathrm{k\Omega }</annotation></semantics></math>. The device has <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\beta=100</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>A</mi></msub><mo>=</mo><mn>50</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">V_A=50\,\mathrm{V}</annotation></semantics></math>. What is the DC operating point?</p>
+<p>The Thévenin equivalent of the divider is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo>=</mo><mn>1.25</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">V_{BB}=1.25\,\mathrm{V}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo>=</mo><mn>9</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">R_{BB}=9\,\mathrm{k\Omega }</annotation></semantics></math>. Then
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>I</mi><mi>C</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.25</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi><mo>−</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>9</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow><mo>+</mo><mn>101</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mn>0.5</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>V</mi><mi>C</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>V</mi><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">C</mi></mrow></msub><mo>−</mo><msub><mi>I</mi><mi>C</mi></msub><msub><mi>R</mi><mi>C</mi></msub><mo>=</mo><mn>3</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>V</mi><mi>E</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>I</mi><mi>E</mi></msub><msub><mi>R</mi><mi>E</mi></msub><mo>=</mo><mn>0.505</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>V</mi><mrow><mi>C</mi><mi>E</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>V</mi><mi>C</mi></msub><mo>−</mo><msub><mi>V</mi><mi>E</mi></msub><mo>=</mo><mn>2.5</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi><mo>&gt;</mo><mn>0.2</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi><mtext mathvariant="normal">✓</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+I_C &amp;= \frac{100\left(1.25\,\mathrm{V}-0.7\,\mathrm{V}\right)}{9\,\mathrm{k\Omega }+101\left(1\,\mathrm{k\Omega }\right)} = 0.5\,\mathrm{mA}\\
+V_C &amp;= V_{\mathrm{CC}} - I_C R_C = 3\,\mathrm{V}\\
+V_E &amp;= I_E R_E = 0.505\,\mathrm{V}\\
+V_{CE} &amp;= V_C-V_E = 2.5\,\mathrm{V} &gt; 0.2\,\mathrm{V}  \text{✓}
+\end{aligned}</annotation></semantics></math></span>
+The device is in the active mode, so the solution is valid. In SPICE, the same circuit gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>C</mi></msub><mo>=</mo><mn>0.505</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mrow><annotation encoding="application/x-tex">I_C=0.505\,\mathrm{mA}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>C</mi></msub><mo>=</mo><mn>2.98</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">V_C=2.98\,\mathrm{V}</annotation></semantics></math>.</p>
+<p>What happens if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> is actually 200? Repeating the calculation gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>C</mi></msub><mo>=</mo><mn>0.524</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mrow><annotation encoding="application/x-tex">I_C=0.524\,\mathrm{mA}</annotation></semantics></math>. Doubling <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> only changes the bias current by about 5%.</p>
+</section>
+<h2 id="bjt-amplifier-configurations">BJT Amplifier Configurations</h2>
+<p>There are three basic configurations, and each one has a MOSFET counterpart. To solve them, we use the same method as before: zero out the DC sources, replace the transistor by its small-signal model, and solve for the gain and the terminal resistances. The only difference is that we have to account for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>π</mi></msub><annotation encoding="application/x-tex">r_\pi</annotation></semantics></math>.</p>
+<div class="fullwidth">
+<div class="table">
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 13%" />
+<col style="width: 27%" />
+<col style="width: 21%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Configuration</th>
+<th style="text-align: left;">MOSFET counterpart</th>
+<th style="text-align: left;">Open-circuit gain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi>v</mi><mi>o</mi></mrow></msub><annotation encoding="application/x-tex">A_{vo}</annotation></semantics></math></th>
+<th style="text-align: left;">Input resistance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex"> R_{{\mathrm{in}}}</annotation></semantics></math></th>
+<th style="text-align: left;">Output resistance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex"> R_{{\mathrm{out}}}</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Common emitter</td>
+<td style="text-align: left;">Common source</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>g</mi><mi>m</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mi>C</mi></msub><mo>∥</mo><msub><mi>r</mi><mi>o</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-g_m\left(R_C\parallel r_o\right)</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>π</mi></msub><annotation encoding="application/x-tex">r_\pi</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>C</mi></msub><mo>∥</mo><msub><mi>r</mi><mi>o</mi></msub></mrow><annotation encoding="application/x-tex">R_C\parallel r_o</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">Common emitter with degeneration</td>
+<td style="text-align: left;">Common source with degeneration</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mstyle displaystyle="true"><mfrac><mrow><mi>−</mi><mi>β</mi><msub><mi>R</mi><mi>C</mi></msub></mrow><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>R</mi><mi>E</mi></msub></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\approx \dfrac{-\beta R_C}{r_\pi+(\beta+1)R_E}</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>R</mi><mi>E</mi></msub></mrow><annotation encoding="application/x-tex">r_\pi+(\beta+1)R_E</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><msub><mi>R</mi><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">\approx R_C</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">Common base</td>
+<td style="text-align: left;">Common gate</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><msub><mi>g</mi><mi>m</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mi>C</mi></msub><mo>∥</mo><msub><mi>r</mi><mi>o</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\approx g_m\left(R_C\parallel r_o\right)</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mstyle displaystyle="true"><mfrac><msub><mi>r</mi><mi>π</mi></msub><mrow><mi>β</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mstyle><mo>≈</mo><mstyle displaystyle="true"><mfrac><mn>1</mn><msub><mi>g</mi><mi>m</mi></msub></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\approx \dfrac{r_\pi}{\beta+1}\approx \dfrac{1}{g_m}</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><msub><mi>R</mi><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">\approx R_C</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">Emitter follower</td>
+<td style="text-align: left;">Source follower</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>R</mi><mi>E</mi></msub></mrow><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>R</mi><mi>E</mi></msub></mrow></mfrac></mstyle><mo>≈</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\dfrac{(\beta+1)R_E}{r_\pi+(\beta+1)R_E}\approx 1</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>R</mi><mi>E</mi></msub></mrow><annotation encoding="application/x-tex">r_\pi+(\beta+1)R_E</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>E</mi></msub><mo>∥</mo><mstyle displaystyle="true"><mfrac><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>+</mo><msub><mi>R</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi></mrow></msub></mrow><mrow><mi>β</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">R_E\parallel\dfrac{r_\pi+ R_{{\mathrm{sig}}}}{\beta+1}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>These results do not include the bias resistors at the base, which appear in parallel with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex"> R_{{\mathrm{in}}}</annotation></semantics></math>. The lines marked with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math> assume that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>o</mi></msub><annotation encoding="application/x-tex">r_o</annotation></semantics></math> is much greater than <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>C</mi></msub><annotation encoding="application/x-tex">R_C</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>E</mi></msub><annotation encoding="application/x-tex">R_E</annotation></semantics></math>. The common-base input and output resistances also assume that the signal source has a small resistance.</p>
+<h3 id="a-useful-rule">A useful rule</h3>
+<p>There is a pattern in the table that makes BJT circuits easier to analyze. The emitter current is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\beta+1</annotation></semantics></math> times greater than the base current. Therefore:</p>
+<ul>
+<li>Looking into the <strong>base</strong>, any resistance in the emitter appears to be <strong>multiplied</strong> by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\beta+1</annotation></semantics></math>.</li>
+<li>Looking into the <strong>emitter</strong>, any resistance in the base appears to be <strong>divided</strong> by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\beta+1</annotation></semantics></math>.</li>
+</ul>
+<p>This is known as the <strong>resistance reflection rule</strong>.</p>
+<section class="box example" id="example-32" aria-labelledby="example-32-t">
+<h4 class="unnumbered unlisted" id="example-32-t"><span class="num">Example 32</span> <span class="title">Common-emitter amplifier gain</span></h4>
+<p>Find the gain and input resistance of the amplifier from <a href="#ex:bjt_bias">Example 31</a>, with and without the bypass capacitor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>E</mi></msub><annotation encoding="application/x-tex">C_E</annotation></semantics></math>.</p>
+<p>At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>C</mi></msub><mo>=</mo><mn>0.5</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mrow><annotation encoding="application/x-tex">I_C=0.5\,\mathrm{mA}</annotation></semantics></math>, the small-signal parameters are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>m</mi></msub><mo>=</mo><mn>19.2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">g_m=19.2\,\mathrm{mA/V}</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>=</mo><mn>5.2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">r_\pi=5.2\,\mathrm{k\Omega }</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>o</mi></msub><mo>=</mo><mn>100</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">r_o=100\,\mathrm{k\Omega }</annotation></semantics></math>.</p>
+<p><strong>With the bypass capacitor</strong>, the emitter is at small-signal ground. Then
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>A</mi><mrow><mi>v</mi><mi>o</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>−</mi><msub><mi>g</mi><mi>m</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mi>C</mi></msub><mo>∥</mo><msub><mi>r</mi><mi>o</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>19.2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>3.85</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mn>74</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>R</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>R</mi><mn>1</mn></msub><mo>∥</mo><msub><mi>R</mi><mn>2</mn></msub><mo>∥</mo><msub><mi>r</mi><mi>π</mi></msub><mo>=</mo><mn>3.3</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+A_{vo} &amp;= -g_m\left(R_C\parallel r_o\right) = -\left(19.2\,\mathrm{mA/V}\right)\left(3.85\,\mathrm{k\Omega }\right) = -74\,\mathrm{V/V}\\
+ R_{{\mathrm{in}}} &amp;= R_1\parallel R_2\parallel r_\pi = 3.3\,\mathrm{k\Omega }
+\end{aligned}</annotation></semantics></math></span></p>
+<p><strong>Without the bypass capacitor</strong>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>E</mi></msub><annotation encoding="application/x-tex">R_E</annotation></semantics></math> provides degeneration:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>A</mi><mrow><mi>v</mi><mi>o</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≈</mo><mfrac><mrow><mi>−</mi><mi>β</mi><msub><mi>R</mi><mi>C</mi></msub></mrow><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>R</mi><mi>E</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>−</mi><mn>400</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><mrow><mn>106.2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow></mfrac><mo>=</mo><mi>−</mi><mn>3.8</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>R</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>R</mi><mn>1</mn></msub><mo>∥</mo><msub><mi>R</mi><mn>2</mn></msub><mo>∥</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mi>π</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>R</mi><mi>E</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>8.3</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+A_{vo} &amp;\approx \frac{-\beta R_C}{r_\pi+(\beta+1)R_E} = \frac{-400\,\mathrm{k\Omega }}{106.2\,\mathrm{k\Omega }} = -3.8\,\mathrm{V/V}\\
+ R_{{\mathrm{in}}} &amp;= R_1\parallel R_2\parallel \left(r_\pi+(\beta+1)R_E\right) = 8.3\,\mathrm{k\Omega }
+\end{aligned}</annotation></semantics></math></span></p>
+<p>The netlist below simulates both cases. The simulated gain magnitudes are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>75.1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">75.1\,\mathrm{V/V}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.76</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">3.76\,\mathrm{V/V}</annotation></semantics></math>, which are very close to our predictions. Compare this with the MOSFET common-source amplifier that we studied in the previous chapter, which had a bypassed gain of only about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>7</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">-7\,\mathrm{V/V}</annotation></semantics></math>.</p>
+</section>
+<div class="fullwidth">
+<figure class="netlist" id="net:bjt_ce"><figcaption>Netlist 10. Common-emitter amplifier with four-resistor bias <a href="netlists/bjt_common_emitter.sp" download>Download<span class="sr"> bjt_common_emitter.sp</span></a></figcaption><pre tabindex="0"><code>* Common-emitter amplifier with four-resistor bias
+.model npn1 NPN(IS=1f BF=100 VAF=50)
+
+VCC  vcc 0   DC 5V
+vsig sig 0   DC 0 AC 1 SIN(0 5m 10k)
+
+* Bias network:
+R1   vcc b   36k
+R2   b   0   12k
+RC   vcc c   4k
+RE   e   0   1k
+Q1   c   b   e  npn1
+
+* Coupling and bypass capacitors:
+CC1  sig b   10uF
+CE   e   0   100uF
+
+.control
+* DC operating point:
+op
+print v(b) v(e) v(c) @q1[ic] @q1[gm] @q1[go]
+
+* Gain with the bypass capacitor:
+ac dec 10 10 100Meg
+meas ac gain_bypassed find vm(c) at=10k
+
+* Gain without the bypass capacitor:
+alter CE=1f
+ac dec 10 10 100Meg
+meas ac gain_degenerated find vm(c) at=10k
+.endc
+.end</code></pre></figure>
+</div>
+<h3 id="emitter-follower">Emitter follower</h3>
+<figure class="margin" id="fig:bjt_follower"><img src="figures/bjt_follower.svg" alt="Emitter follower: source vIN drives the base through resistor Rsig. The collector is at VCC. Resistor RE connects the emitter, which is vOUT, to ground.">
+<figcaption>
+<span class="num">Figure 157.</span> Emitter follower configuration.
+</figcaption>
+</figure>
+<p>The emitter follower in <a href="#fig:bjt_follower">Figure 157</a> is one of the most useful BJT circuits. Like the source follower, it has a gain close to one. The output voltage “follows” the input, with a DC offset of about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\,\mathrm{V}</annotation></semantics></math>. Its purpose is to act as a buffer between a high-resistance source and a low-resistance load.</p>
+<p>For example, suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>E</mi></msub><mo>=</mo><mn>4</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">R_E=4\,\mathrm{k\Omega }</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>=</mo><mn>10</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex"> R_{{\mathrm{sig}}}=10\,\mathrm{k\Omega }</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>C</mi></msub><mo>=</mo><mn>0.5</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mrow><annotation encoding="application/x-tex">I_C=0.5\,\mathrm{mA}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\beta=100</annotation></semantics></math>. By the resistance reflection rule,
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>R</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>r</mi><mi>π</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>R</mi><mi>E</mi></msub><mo>=</mo><mn>409</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>R</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>R</mi><mi>E</mi></msub><mo>∥</mo><mfrac><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>+</mo><msub><mi>R</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi></mrow></msub></mrow><mrow><mi>β</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mn>145</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+ R_{{\mathrm{in}}} &amp;= r_\pi + (\beta+1)R_E = 409\,\mathrm{k\Omega } \\
+ R_{{\mathrm{out}}} &amp;= R_E \parallel \frac{r_\pi+ R_{{\mathrm{sig}}}}{\beta+1} = 145\,\mathrm{\Omega }.
+\end{aligned}</annotation></semantics></math></span>
+The source’s <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">10\,\mathrm{k\Omega }</annotation></semantics></math> resistance has been reduced to an output resistance of only <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>145</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi></mrow><annotation encoding="application/x-tex">145\,\mathrm{\Omega }</annotation></semantics></math>.</p>
+<h3 id="current-mirror">Current mirror</h3>
+<figure class="margin" id="fig:bjt_mirror"><img src="figures/bjt_current_mirror.svg" alt="Current mirror: NPN transistors Q1 and Q2 have grounded emitters and connected bases. Current source Iref feeds the collector of Q1, which is also joined to the bases. The output current iout flows into the collector of Q2.">
+<figcaption>
+<span class="num">Figure 158.</span> BJT current mirror.
+</figcaption>
+</figure>
+<p>The BJT current mirror in <a href="#fig:bjt_mirror">Figure 158</a> works in the same way as the MOSFET version. Both devices have the same <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><annotation encoding="application/x-tex">v_{BE}</annotation></semantics></math>, so they should have the same collector current. However, the reference current also has to supply both base currents. Neglecting the Early effect,
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>I</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>I</mi><mi>C</mi></msub><mo>+</mo><mn>2</mn><mfrac><msub><mi>I</mi><mi>C</mi></msub><mi>β</mi></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo>⇒</mo><msub><mi>i</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><msub><mi>I</mi><mi>C</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><msub><mi>I</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mi>/</mi><mi>β</mi></mrow></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+I_{\mathrm{ref}} &amp;= I_C + 2\frac{I_C}{\beta}\\
+\Rightarrow i_{\mathrm{out}} = I_C &amp;= \frac{I_{\mathrm{ref}}}{1+2/\beta}.
+\end{aligned}</annotation></semantics></math></span>
+When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">\beta=100</annotation></semantics></math>, the output current is 2% smaller than the reference current. A MOSFET mirror does not have this error, because its gate current is zero.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>A BJT in the <strong>active mode</strong> is a voltage-controlled current source with an exponential characteristic. Use <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><mo>≈</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">V_{BE}\approx0.7\,\mathrm{V}</annotation></semantics></math> to solve the bias point, and verify that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>C</mi><mi>E</mi></mrow></msub><mo>&gt;</mo><mn>0.2</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">V_{CE}&gt;0.2\,\mathrm{V}</annotation></semantics></math>.</li>
+<li>The small-signal parameters depend on the bias current: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>m</mi></msub><mo>=</mo><msub><mi>I</mi><mi>C</mi></msub><mi>/</mi><msub><mi>U</mi><mi>T</mi></msub></mrow><annotation encoding="application/x-tex">g_m=I_C/U_T</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>π</mi></msub><mo>=</mo><mi>β</mi><mi>/</mi><msub><mi>g</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">r_\pi=\beta/g_m</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>o</mi></msub><mo>=</mo><msub><mi>V</mi><mi>A</mi></msub><mi>/</mi><msub><mi>I</mi><mi>C</mi></msub></mrow><annotation encoding="application/x-tex">r_o=V_A/I_C</annotation></semantics></math>.</li>
+<li>The small-signal model is the MOSFET model with the addition of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>π</mi></msub><annotation encoding="application/x-tex">r_\pi</annotation></semantics></math>. All of the MOSFET configurations have BJT counterparts.</li>
+<li>Bias circuits should be designed so that the result does not depend on the precise value of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>.</li>
+</ul>
+</main>
+<footer>
+<nav aria-label="Previous and next chapter">
+<a rel="prev" href="mosfets.html">Previous: MOSFETs</a>
+
+</nav>
+<p>© Chris Winstead. Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>.
+<a href="index.html#accessibility">Accessibility</a></p>
+</footer>
+<script>
+// Equations, tables and netlists that are too wide for the screen scroll sideways.
+// Make those, and only those, reachable with the Tab key.
+function reach() {
+  document.querySelectorAll('.eq, .table, pre').forEach(function (e) {
+    if (e.scrollWidth > e.clientWidth + 1) e.tabIndex = 0; else e.removeAttribute('tabindex');
+  });
+}
+addEventListener('load', reach); addEventListener('resize', reach);
+</script>
+</body>
+</html>

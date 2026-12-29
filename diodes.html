@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Diodes – Microelectronics</title>
+<meta name="author" content="Chris Winstead">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+<p class="book"><a href="index.html">Microelectronics</a></p>
+<nav aria-label="Chapters">
+<ul>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="opamps.html">2. Operational Amplifier Circuits</a></li>
+<li aria-current="page"><a href="diodes.html">3. Diodes</a></li>
+<li><a href="memristors.html">4. Memristors</a></li>
+<li><a href="mosfets.html">5. MOSFETs</a></li>
+<li><a href="bjts.html">6. Bipolar Junction Transistors</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<h1><span class="num">Chapter 3.</span> Diodes</h1>
+<nav class="toc" aria-label="In this chapter">
+<h2>In this chapter</h2>
+<ul>
+<li><a href="#introduction-to-diodes" id="toc-introduction-to-diodes">Introduction to Diodes</a>
+<ul>
+<li><a href="#ideal-switch-model" id="toc-ideal-switch-model">Ideal switch model</a></li>
+<li><a href="#exponential-model" id="toc-exponential-model">Exponential model</a></li>
+<li><a href="#constant-voltage-drop-model" id="toc-constant-voltage-drop-model">Constant voltage-drop model</a></li>
+<li><a href="#iterative-numerical-analysis" id="toc-iterative-numerical-analysis">Iterative Numerical Analysis</a></li>
+<li><a href="#convergence-when-are-the-iterations-finished" id="toc-convergence-when-are-the-iterations-finished">Convergence: when are the iterations finished?</a></li>
+<li><a href="#linearized-model" id="toc-linearized-model">Linearized Model</a></li>
+<li><a href="#iteration-with-the-linearized-model" id="toc-iteration-with-the-linearized-model">Iteration with the linearized model</a></li>
+</ul></li>
+<li><a href="#essential-diode-circuits" id="toc-essential-diode-circuits">Essential Diode Circuits</a>
+<ul>
+<li><a href="#half-wave-rectifier" id="toc-half-wave-rectifier">Half-Wave Rectifier</a></li>
+<li><a href="#resistor-diode-regulator" id="toc-resistor-diode-regulator">Resistor-diode regulator</a></li>
+<li><a href="#peak-rectifier" id="toc-peak-rectifier">Peak rectifier</a></li>
+<li><a href="#envelope-detector" id="toc-envelope-detector">Envelope detector</a></li>
+<li><a href="#full-wave-bridge-rectifier" id="toc-full-wave-bridge-rectifier">Full-Wave Bridge Rectifier</a></li>
+<li><a href="#multi-diode-voltage-regulators" id="toc-multi-diode-voltage-regulators">Multi-Diode Voltage Regulators</a></li>
+<li><a href="#precision-rectifier" id="toc-precision-rectifier">Precision Rectifier</a></li>
+<li><a href="#dc-restoration-clamped-capacitor" id="toc-dc-restoration-clamped-capacitor">DC Restoration, Clamped Capacitor</a></li>
+</ul></li>
+</ul>
+</nav>
+<h2 id="introduction-to-diodes">Introduction to Diodes</h2>
+<figure class="margin"><img src="figures/diode_symbol.svg" alt="Diode symbol: a triangle that points from terminal vA to a bar at terminal vB. Voltage vD is positive at the vA side. Current iD flows from vA to vB.">
+<figcaption>
+<span class="num">Figure 54.</span> Diode symbol and notation.
+</figcaption>
+</figure>
+<p>A diode is like a valve that lets current flow one direction but not the other. It is a <strong>nonlinear device</strong>, which means the traditional linear analysis techniques cannot be directly applied. We begin with some simplified models that are useful for building intuition about diode circuits. After that, we’ll build up to more accurate (but difficult) models and techniques. We’ll see that accurate simulation using SPICE (or a similar software tool) is essential for designing nonlinear circuits.</p>
+<h3 id="ideal-switch-model">Ideal switch model</h3>
+<p>The simplest way to understand a diode is to consider it as an ideal switch.</p>
+<ul>
+<li>When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>D</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_D&gt;0</annotation></semantics></math>, the switch is closed and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mi>D</mi></msub><annotation encoding="application/x-tex">i_D</annotation></semantics></math> can be <em>any positive value</em>.</li>
+<li>When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>D</mi></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_D \leq 0</annotation></semantics></math>, the switch is open and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>D</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">i_D=0</annotation></semantics></math>.</li>
+</ul>
+<p>Using the switch model, we first make a <strong>hypothesis</strong> as to whether the diode is ON or OFF. Then, we analyze the circuit to <strong>verify consistency</strong> with that hypothesis. This approach introduces our first <strong>iterative procedure</strong>: If the circuit contains multiple diodes, we initially assume that <strong>all diodes are OFF</strong> and then analyze the circuit. Any diode with a forward voltage is then turned ON. After changing the diode’s state, we must re-analyze the circuit to see if any additional devices need to be turned ON.</p>
+<section class="box example" id="example-14" aria-labelledby="example-14-t">
+<h4 class="unnumbered unlisted" id="example-14-t"><span class="num">Example 14</span> <span class="title">Max-Value Circuit</span></h4>
+<div class="columns">
+<div class="column" style="width:60%;">
+<p>Analysis steps:</p>
+<ol type="1">
+<li>Suppose both diodes are OFF. Then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_C = 0</annotation></semantics></math>. But then both <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math> have positive potentials across their terminals, so they cannot both be off.</li>
+<li>Observe that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math> has the <strong>larger forward potential</strong> across its terminals. Based on this, suppose that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math> is ON while <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math> remains OFF. In this case, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><msub><mi>v</mi><mi>B</mi></msub><mo>=</mo><mn>7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">v_C = v_B = 7\,\mathrm{V}</annotation></semantics></math>, hence the potential across <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>A</mi></msub><mo>−</mo><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mi>−</mi><mn>3</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">v_A-v_C=-3\,\mathrm{V}</annotation></semantics></math>, which is consistent with the hypothesis.</li>
+</ol>
+<p>In this example, we find that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math> is OFF while <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math> is ON. Based on our analysis, we can generalize the result and describe this circuit by the function
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>A</mi></msub><mo>,</mo><msub><mi>v</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">v_C = \max\left( v_A, v_B\right).</annotation></semantics></math></span></p>
+</div><div class="column" style="width:35%;">
+<figure class="here"><img src="figures/diode_max_circuit.svg" alt="Two diodes with their cathodes joined at node vC. Input vA, 4 volts, is at the anode of D1. Input vB, 7 volts, is at the anode of D2. Resistor R connects vC to ground.">
+<figcaption>
+<span class="num">Figure 55.</span> Diode max-value circuit.
+</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="box example" id="example-15" aria-labelledby="example-15-t">
+<h4 class="unnumbered unlisted" id="example-15-t"><span class="num">Example 15</span> <span class="title">Min-Value Circuit</span></h4>
+<div class="columns">
+<div class="column" style="width:60%;">
+<p>Analysis steps:</p>
+<ol type="1">
+<li>Suppose both diodes are OFF. Then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><msub><mi>V</mi><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow></msub></mrow><annotation encoding="application/x-tex">v_C = V_{\mathrm{DD}}</annotation></semantics></math>.</li>
+<li>Observe that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math> has the <strong>larger forward potential</strong> across its terminals. Based on this, suppose that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math> is ON while <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math> remains OFF. In this case, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><msub><mi>v</mi><mi>A</mi></msub><mo>=</mo><mn>4</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">v_C = v_A = 4\,\mathrm{V}</annotation></semantics></math>, hence the potential across <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>−</mo><msub><mi>v</mi><mi>B</mi></msub><mo>=</mo><mi>−</mi><mn>3</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">v_C-v_B=-3\,\mathrm{V}</annotation></semantics></math>, which is consistent with the hypothesis.</li>
+</ol>
+<p>In this example, we find that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math> is OFF while <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math> is ON. Based on our analysis, we can generalize the result and describe this circuit by the function
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>A</mi></msub><mo>,</mo><msub><mi>v</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">v_C = \min\left( v_A, v_B\right).</annotation></semantics></math></span></p>
+</div><div class="column" style="width:35%;">
+<figure class="here"><img src="figures/diode_min_circuit.svg" alt="Two diodes with their anodes joined at node vC. Input vA, 4 volts, is at the cathode of D1. Input vB, 7 volts, is at the cathode of D2. Resistor R connects vC up to the supply VDD.">
+<figcaption>
+<span class="num">Figure 56.</span> Diode min-value circuit.
+</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<h3 id="exponential-model">Exponential model</h3>
+<p>A more accurate model of the diode is given by this expression:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>D</mi></msub><mo>=</mo><msub><mi>I</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">exp</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>v</mi><mi>D</mi></msub><mrow><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">i_D = I_S \left[\exp\left(\frac{v_D}{nU_T}\right) - 1 \right]</annotation></semantics></math></span></p>
+<div class="marginnote" role="note">
+<p>Diode physical device parameters:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>S</mi></msub><annotation encoding="application/x-tex">I_S</annotation></semantics></math>: scale current, typically 1 fA to 1 nA</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>: ideality factor, typically about 1</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>T</mi></msub><mo>=</mo><msub><mi>k</mi><mi>B</mi></msub><mi>T</mi><mi>/</mi><mi>q</mi></mrow><annotation encoding="application/x-tex">U_T = k_BT/q</annotation></semantics></math>: thermal voltage, about 26 mV at room temperature</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>B</mi></msub><annotation encoding="application/x-tex">k_B</annotation></semantics></math>: Boltzmann constant, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8.6173</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">8.6173\times 10^{-5}</annotation></semantics></math> eV/K</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>: temperature, about 300 K at room temperature</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>: elementary charge, 1 eV/V</li>
+</ul>
+</div>
+<p>Notice that when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>D</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_D=0</annotation></semantics></math>, the current is zero. When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>D</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_D &gt; 0</annotation></semantics></math>, the exponential part of the equation rapidly becomes much greater than one. When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>D</mi></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_D &lt; 0</annotation></semantics></math>, the exponential part rapidly becomes much smaller than one. This splits the diode into two different modes: called <strong>forward bias</strong> and <strong>reverse bias</strong>, respectively. In forward bias the model is dominated by the exponential term, but in reverse bias the exponential term is negligible.</p>
+<dl>
+<dt>Forward bias</dt>
+<dd>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>D</mi></msub><mo>≈</mo><msub><mi>I</mi><mi>S</mi></msub><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>v</mi><mi>D</mi></msub><mrow><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">i_D \approx I_S \exp\left(\frac{v_D}{nU_T}\right)</annotation></semantics></math>.
+</dd>
+<dt>Reverse bias</dt>
+<dd>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mi>D</mi></msub><mo>≈</mo><mi>−</mi><msub><mi>I</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">i_D \approx -I_S</annotation></semantics></math>.
+</dd>
+</dl>
+<h3 id="constant-voltage-drop-model">Constant voltage-drop model</h3>
+<figure class="margin"><img src="figures/diode_transfer_characteristic.svg" alt="Graph of diode current against voltage from 0 to 1 volt. The current is close to zero until about 0.6 volts, reaches a few milliamperes at 0.7 volts, and then rises almost vertically to 10 milliamperes at about 0.73 volts.">
+<figcaption>
+<span class="num">Figure 57.</span> Diode transfer characteristic. The current increases very rapidly when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>D</mi></msub><mo>≈</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">v_D \approx 0.7\,\mathrm{V}</annotation></semantics></math>.
+</figcaption>
+</figure>
+<p>From the exponential model, we can see that the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mi>D</mi></msub><annotation encoding="application/x-tex">i_D</annotation></semantics></math> curve becomes very steep when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>D</mi></msub><mo>≥</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">v_D \geq 0.7\,\mathrm{V}</annotation></semantics></math>, so we can say this is approximately the <strong>ON voltage</strong> of the diode. When a diode is turned ON, it should have a nearly constant forward voltage drop equal to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\,\mathrm{V}</annotation></semantics></math>.</p>
+<section class="box example" id="example-16" aria-labelledby="example-16-t">
+<h4 class="unnumbered unlisted" id="example-16-t"><span class="num">Example 16</span> <span class="title">Min-value circuit with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\,\mathrm{V}</annotation></semantics></math> drop model</span></h4>
+<p>Analysis steps:</p>
+<ol type="1">
+<li>Complete the analysis using the ideal switch model. We find that D1 is ON and D2 is OFF.</li>
+<li>Estimate a more accurate result by adding a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\,\mathrm{V}</annotation></semantics></math> forward drop to every diode that is ON, hence <span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><msub><mi>v</mi><mi>A</mi></msub><mo>+</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi><mo>=</mo><mn>4.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">v_C = v_A + 0.7\,\mathrm{V} = 4.7\,\mathrm{V}</annotation></semantics></math></span></li>
+</ol>
+<p>Based on our analysis, we can generalize the result and describe this circuit by the function <span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>C</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>v</mi><mi>A</mi></msub><mo>,</mo><msub><mi>v</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">v_C = \min\left( v_A, v_B\right) + 0.7\,\mathrm{V}.</annotation></semantics></math></span></p>
+<p><strong>Important Note:</strong> This solution assumes that only one diode is ON, which is reliable when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>A</mi></msub><annotation encoding="application/x-tex">v_A</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>B</mi></msub><annotation encoding="application/x-tex">v_B</annotation></semantics></math> differ by at least a few tenths of a volt. If the two inputs are nearly equal, then both diodes conduct and share the current, and this method is less accurate. In that case, we must use the full physical model with <strong>iterative analysis</strong> to arrive at the correct solution.</p>
+</section>
+<h3 id="iterative-numerical-analysis">Iterative Numerical Analysis</h3>
+<p>The constant voltage drop model gives us an approximation that is useful for back-of-the-napkin analysis. For a more precise analysis, we must solve the voltages and currents using the full physical model. The resulting equations do not often have closed-form solutions, so we must apply an iterative method based on this procedure:</p>
+<ol type="1">
+<li>Obtain an initial solution using the switch model.</li>
+<li>Improve the solution using the constant voltage drop model.</li>
+<li><strong>Current:</strong> Based on that solution, calculate the resulting currents that should flow through linear elements (resistors).</li>
+<li><strong>Voltage:</strong> From those currents, estimate a more exact voltage drop for each diode.</li>
+<li>Repeat steps 3 and 4 in a loop until the answers <strong>converge</strong> to a stable answer.</li>
+</ol>
+<h3 id="convergence-when-are-the-iterations-finished">Convergence: when are the iterations finished?</h3>
+<p>Most of the time, we do not carry out iterative analysis by hand; we use SPICE or a similar simulator to perform these calculations for us. “Under the hood,” SPICE performs iterative calculations to predict a circuit’s behavior. These simulators use two criteria to decide when iterations are complete: <strong>absolute tolerance (abstol)</strong> and <strong>relative tolerance (reltol)</strong>, defined as:</p>
+<ul>
+<li><strong>abstol</strong> – Simulation continues until all voltages and currents satisfy <span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi mathvariant="normal">Δ</mi><mi>x</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">\left|\Delta x\right| &lt; {\mathrm{abstol}}</annotation></semantics></math></span></li>
+<li><strong>reltol</strong> – Simulation continues until all voltages and currents satisfy <span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><mi>x</mi></mfrac><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">\left|\frac{\Delta x}{x} \right| &lt; {\mathrm{reltol}}</annotation></semantics></math></span></li>
+</ul>
+<p>Most simulators will allow you to adjust the abstol and reltol parameters. Smaller values result in better accuracy, but will take more time to finish.</p>
+<section class="box example" id="example-17" aria-labelledby="example-17-t">
+<h4 class="unnumbered unlisted" id="example-17-t"><span class="num">Example 17</span> <span class="title">Iterative analysis</span></h4>
+<figure class="wrap"><img src="figures/diode_resistor_iterative_example.svg" alt="Series circuit: source vA, 3 volts, connects through a 1 kilohm resistor R to node vB. Diode D conducts from vB to ground. The same current i flows through the resistor and the diode.">
+<figcaption>
+<span class="num">Figure 58.</span> Iterative solution for resistor-diode series configuration.
+</figcaption>
+</figure>
+<p>In this example, the current <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> is described by two equations:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>i</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>A</mi></msub><mo>−</mo><msub><mi>v</mi><mi>B</mi></msub></mrow><mi>R</mi></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>i</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>I</mi><mi>S</mi></msub><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>v</mi><mi>B</mi></msub><mrow><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+i &amp;= \frac{v_A - v_B}{R} \\
+i &amp;= I_S\exp\left(\frac{v_B}{nU_T}\right)
+\end{aligned}</annotation></semantics></math></span></p>
+<p>Because of the exponential term, there is no easy solution. We may solve the circuit by iteration:</p>
+<ol type="1">
+<li>Using the ideal switch model, we see that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> must be ON.</li>
+<li>Using the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\mathrm{V}</annotation></semantics></math> model, we obtain an initial guess
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msubsup><mi>v</mi><mi>B</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0.7</mn><mi mathvariant="normal">V</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msup><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>1</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+v_B^{\left(0\right)} &amp;= 0.7\mathrm{V} \\
+i^{\left(0\right)} &amp;= 1\mathrm{mA}
+\end{aligned}</annotation></semantics></math></span></li>
+<li>Using the resistor equation, we obtain a new estimate for the current: <span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mo>=</mo><mfrac><mrow><mn>3</mn><mo>−</mo><mn>0.7</mn></mrow><mrow><mn>1</mn><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow></mfrac><mo>=</mo><mn>2.3</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mrow><annotation encoding="application/x-tex">i^{\left( 1 \right)} = \frac{3-0.7}{1\mathrm{k\Omega }} = 2.3\mathrm{mA}</annotation></semantics></math></span></li>
+<li>From the diode equation, we can obtain a new estimate for the voltage: <span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>v</mi><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><msubsup><mi>v</mi><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>+</mo><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msup><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><msup><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.72166</mn><mi mathvariant="normal">V</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">v_D^{\left(1\right)} = v_D^{\left(0\right)} + nU_T \ln\left(\frac{i^{\left(1\right)}}{i^{\left(0\right)}}\right) = 0.72166\mathrm{V}.</annotation></semantics></math></span></li>
+<li>We repeat these analyses using the generalized equations
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msup><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>A</mi></msub><mo>−</mo><msubsup><mi>v</mi><mi>B</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup></mrow><mi>R</mi></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msubsup><mi>v</mi><mi>B</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msubsup><mi>v</mi><mi>B</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>+</mo><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msup><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><msup><mi>i</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+i^{\left(k+1\right)} &amp;= \frac{v_A - v_B^{\left(k\right)}}{R} \\
+v_B^{\left(k+1\right)} &amp;= v_B^{\left(k\right)} + nU_T\ln\left(\frac{i^{\left(k+1\right)}}{i^{\left(k\right)}}\right)
+\end{aligned}</annotation></semantics></math></span></li>
+</ol>
+<p>By following this procedure, we obtain the following sequence of results:</p>
+<div class="table">
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Step <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></th>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> (mA)</th>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>B</mi></msub><annotation encoding="application/x-tex">v_B</annotation></semantics></math> (V)</th>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">\Delta i</annotation></semantics></math> (mA)</th>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>v</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\Delta v_B</annotation></semantics></math> (V)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">0.7</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">2.3</td>
+<td style="text-align: left;">0.72166</td>
+<td style="text-align: left;">1.3</td>
+<td style="text-align: left;">0.02166</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">2.2783</td>
+<td style="text-align: left;">0.72141</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.021656</mn></mrow><annotation encoding="application/x-tex">-0.021656</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2.5</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">-2.5\times 10^{-4}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">2.2786</td>
+<td style="text-align: left;">0.72141</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.4596</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2.4596\times 10^{-4}</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.8067</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2.8067\times10^{-6}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Notice that the changes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>i</mi></mrow><annotation encoding="application/x-tex">\Delta i</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>v</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\Delta v_B</annotation></semantics></math> become smaller with each iteration. This means that the calculations are <strong>converging</strong> onto the correct answer, where all equations find perfect agreement.</p>
+</section>
+<h3 id="linearized-model">Linearized Model</h3>
+<p>Yet another way of modeling the diode is to use a <em>linear approximation</em>.</p>
+<figure class="margin"><img src="figures/diode_linearized_model.svg" alt="Linearized diode model with two parallel branches between its terminals. One branch is a resistor rd in series with a DC voltage source VD. The other is a DC current source ID that points down. The voltage across rd is vd and its current is id.">
+<figcaption>
+<span class="num">Figure 59.</span> Linearized diode model.
+</figcaption>
+</figure>
+<p>Recall the definitions of small-signal notation, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>D</mi></msub><annotation encoding="application/x-tex">I_D</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>D</mi></msub><annotation encoding="application/x-tex">V_D</annotation></semantics></math> are the <em>operating point</em> values, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mi>d</mi></msub><annotation encoding="application/x-tex">i_d</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>d</mi></msub><annotation encoding="application/x-tex">v_d</annotation></semantics></math> are <em>small variations</em>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mi>D</mi></msub><annotation encoding="application/x-tex">i_D</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>D</mi></msub><annotation encoding="application/x-tex">v_D</annotation></semantics></math> are the actual physical signal values. Hence
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>i</mi><mi>D</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>I</mi><mi>D</mi></msub><mo>+</mo><msub><mi>i</mi><mi>d</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>v</mi><mi>D</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>V</mi><mi>D</mi></msub><mo>+</mo><msub><mi>v</mi><mi>d</mi></msub></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+i_D &amp;= I_D + i_d \\
+v_D &amp;= V_D + v_d
+\end{aligned}</annotation></semantics></math></span></p>
+<p>Looking at this circuit, it is easy to see that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>d</mi></msub><mo>=</mo><msub><mi>v</mi><mi>d</mi></msub><mi>/</mi><msub><mi>i</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">r_d = v_d/i_d</annotation></semantics></math>. Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>d</mi></msub><annotation encoding="application/x-tex">v_d</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mi>d</mi></msub><annotation encoding="application/x-tex">i_d</annotation></semantics></math> represent small variations, we can interpret <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>d</mi></msub><annotation encoding="application/x-tex">r_d</annotation></semantics></math> as the derivative:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>r</mi><mi>d</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>d</mi><msub><mi>v</mi><mi>D</mi></msub></mrow><mrow><mi>d</mi><msub><mi>i</mi><mi>D</mi></msub></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≈</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mrow><mi>d</mi><msub><mi>i</mi><mi>D</mi></msub></mrow><mrow><mi>d</mi><msub><mi>v</mi><mi>D</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><msub><mi>I</mi><mi>S</mi></msub><mrow><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow></mfrac><mi mathvariant="normal">exp</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>V</mi><mi>D</mi></msub><mrow><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow><msub><mi>I</mi><mi>D</mi></msub></mfrac></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+r_d &amp;= \frac{dv_D}{di_D} \\
+&amp;\approx \left[\frac{di_D}{dv_D}\right]^{-1} \\
+&amp;= \left[ \frac{I_S}{nU_T}\exp\left(\frac{V_D}{nU_T}\right)\right]^{-1} \\
+&amp;= \frac{nU_T}{I_D}
+\end{aligned}</annotation></semantics></math></span></p>
+<p>If we use the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\,\mathrm{V}</annotation></semantics></math> model, and assume room temperature operation with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n=1</annotation></semantics></math> (so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub><mo>=</mo><mn>0.026</mn><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">nU_T = 0.026\mathrm{V}</annotation></semantics></math>), then the values for this model are
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>V</mi><mi>D</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0.7</mn><mi mathvariant="normal">V</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>I</mi><mi>D</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>1</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>r</mi><mi>d</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>26</mn><mi mathvariant="normal">Ω</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+V_D &amp;= 0.7\mathrm{V} \\
+I_D &amp;= 1\mathrm{mA} \\
+r_d &amp;= 26\mathrm{\Omega }
+\end{aligned}</annotation></semantics></math></span></p>
+<h3 id="iteration-with-the-linearized-model">Iteration with the linearized model</h3>
+<p>Iterative analysis can be combined with small-signal analysis by repeatedly recalculating <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>d</mi></msub><annotation encoding="application/x-tex">r_d</annotation></semantics></math>. In this version, the diode’s circuit model looks like this:</p>
+<figure class="margin"><img src="figures/diode_iterated_linearized_model.svg" alt="The linearized diode model used for iteration. The parameters come from step k: resistor rd(k) in series with voltage source vD(k), in parallel with current source iD(k). The terminal voltage and current are the new values for step k+1.">
+<figcaption>
+<span class="num">Figure 60.</span> Iterative solution of linearized model parameters.
+</figcaption>
+</figure>
+<p>The analysis procedure is as follows:</p>
+<ol type="1">
+<li>Use the constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\mathrm{V}</annotation></semantics></math> model to obtain an initial guess for all voltages and currents, and for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>r</mi><mi>d</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">r_d^{\left(0\right)}</annotation></semantics></math>.</li>
+<li>Using linear circuit analysis, find the solution for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>v</mi><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">v_D^{\left(k+1\right)}</annotation></semantics></math>.</li>
+<li>Using the <strong>non-linear</strong> device current equation, calculate the current <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>i</mi><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">i_D^{\left(k+1\right)}</annotation></semantics></math> and the small-signal resistance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>r</mi><mi>d</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><annotation encoding="application/x-tex">r_d^{\left( k +1\right)}</annotation></semantics></math>:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>i</mi><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><msubsup><mi>i</mi><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msubsup><mi>v</mi><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>−</mo><msubsup><mi>v</mi><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup></mrow><mrow><mi>n</mi><msub><mi>U</mi><mi>T</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">i_D^{\left(k+1\right)} = i_D^{\left(k\right)}\exp\left(\frac{v_D^{\left(k+1\right)}-v_D^{\left(k\right)}}{nU_T}\right)</annotation></semantics></math></span></li>
+<li>Repeat the calculations until the answer is sufficiently converged.</li>
+</ol>
+<p>Beginning from the initial conditions <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>i</mi><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mrow><annotation encoding="application/x-tex">i_D^{\left(0\right)} = 1\,\mathrm{mA}</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>v</mi><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">v_D^{\left(0\right)} = 0.7\,\mathrm{V}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>r</mi><mi>d</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>=</mo><mn>26</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi></mrow><annotation encoding="application/x-tex">r_d^{\left(0\right)} = 26\,\mathrm{\Omega }</annotation></semantics></math>, we may solve new values for the voltages and currents. Those new values may then be used to improve the calculation of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>d</mi></msub><annotation encoding="application/x-tex">r_d</annotation></semantics></math>.</p>
+<p>The chief advantage of using small-signal iteration is that it provides <strong>stable</strong> convergence for most circuits, whereas the method of direct iteration can sometimes fail. This method is based on the <strong>Newton-Raphson method</strong>, and is the most common type of algorithm used in circuit simulators like SPICE.</p>
+<section class="box example" id="example-18" aria-labelledby="example-18-t">
+<h4 class="unnumbered unlisted" id="example-18-t"><span class="num">Example 18</span> <span class="title">Iteration with linearized model</span></h4>
+<p>In this example we reconsider the resistor-diode circuit using iterated linearization.</p>
+<figure class="here"><img src="figures/diode_resistor_iterative_linearized_example.svg" alt="Left: source vA, resistor R and a diode to ground. Right: the same circuit with the diode replaced by its linearized model, which is resistor rd(k) in series with voltage source vB(k), in parallel with current source i(k). Its terminal values are vB(k+1) and i(k+1).">
+<figcaption>
+<span class="num">Figure 61.</span> Iterative solution of the resistor-diode series configuration using the linearized model.
+</figcaption>
+</figure>
+<p>In this example, the iterative procedure yields the following table of results:</p>
+<div class="table">
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Step <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></th>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> (mA)</th>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>B</mi></msub><annotation encoding="application/x-tex">v_B</annotation></semantics></math> (V)</th>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>d</mi></msub><annotation encoding="application/x-tex">r_d</annotation></semantics></math> (Ω)</th>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>i</mi><mi>d</mi></msub><annotation encoding="application/x-tex">i_d</annotation></semantics></math> (mA)</th>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>d</mi></msub><annotation encoding="application/x-tex">v_d</annotation></semantics></math> (V)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">0.7</td>
+<td style="text-align: left;">26</td>
+<td style="text-align: left;">2.5504</td>
+<td style="text-align: left;">0.032943</td>
+</tr>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">3.5504</td>
+<td style="text-align: left;">0.73294</td>
+<td style="text-align: left;">7.3232</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1.0705</mn></mrow><annotation encoding="application/x-tex">-1.0705</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.009330</mn></mrow><annotation encoding="application/x-tex">-0.009330</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">2.4799</td>
+<td style="text-align: left;">0.72361</td>
+<td style="text-align: left;">10.4843</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.1934</mn></mrow><annotation encoding="application/x-tex">-0.1934</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.002112</mn></mrow><annotation encoding="application/x-tex">-0.002112</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">2.2865</td>
+<td style="text-align: left;">0.7215</td>
+<td style="text-align: left;">11.3713</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.0079</mn></mrow><annotation encoding="application/x-tex">-0.0079</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.00009</mn></mrow><annotation encoding="application/x-tex">-0.00009</annotation></semantics></math></td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">2.2786</td>
+<td style="text-align: left;">0.72141</td>
+<td style="text-align: left;">11.4106</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<h2 id="essential-diode-circuits">Essential Diode Circuits</h2>
+<p>This section introduces some of the most important diode circuits used in modern electronics.</p>
+<h3 id="half-wave-rectifier">Half-Wave Rectifier</h3>
+<figure class="margin"><img src="figures/half_wave_rectifier.svg" alt="Half-wave rectifier: a diode conducts from vIN to vOUT, and resistor R connects vOUT to ground.">
+<figcaption>
+<span class="num">Figure 62.</span> Half-wave rectifier circuit.
+</figcaption>
+</figure>
+<p>The 1/2-wave rectifier circuit passes current only when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>&gt;</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}} &gt; 0.7\,\mathrm{V}</annotation></semantics></math>. In this case, the diode’s forward voltage drop is close to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\,\mathrm{V}</annotation></semantics></math>, regardless of the current that flows, so that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>≈</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>−</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} \approx  v_{\mathrm{IN}} - 0.7\,\mathrm{V}</annotation></semantics></math>. When the diode is OFF, no current flows, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>≈</mo><mn>0</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} \approx 0\,\mathrm{V}</annotation></semantics></math>. This behavior is approximately described by the expression
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>≈</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>−</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} \approx \max\left(0,\, v_{\mathrm{IN}}-0.7\,\mathrm{V}\right).</annotation></semantics></math></span></p>
+<figure class="wide"><img src="figures/half_wave_rectifier_signals.svg" alt="Graph of voltage against time for a sine-wave input with a 1.5 volt amplitude. The ideal output follows the input when it is positive and is zero when it is negative. With a 0.7 volt drop, the output is smaller, with peaks of 0.8 volts, and is zero for a longer time.">
+<figcaption>
+<span class="num">Figure 63.</span> Behavior of the half-wave rectifier. The ideal switch model is compared to the more accurate constant-0.7 V drop model.
+</figcaption>
+</figure>
+<section class="box example" id="example-19" aria-labelledby="example-19-t">
+<h4 class="unnumbered unlisted" id="example-19-t"><span class="num">Example 19</span> <span class="title">Half-wave rectifier with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}} &lt; 0</annotation></semantics></math></span></h4>
+<p>Consider a diode half-wave rectifier where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>=</mo><mi>−</mi><mn>1</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}}=-1\,\mathrm{V}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">R=1\,\mathrm{k\Omega }</annotation></semantics></math>. We want to solve for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math>. First, we assume the diode is OFF and check for consistency. We find that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}=0</annotation></semantics></math> and therefore the diode’s forward drop is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>D</mi></msub><mo>=</mo><mi>−</mi><mn>1</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">v_D = -1\,\mathrm{V}</annotation></semantics></math>. Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>D</mi></msub><annotation encoding="application/x-tex">v_D</annotation></semantics></math> is negative, the diode must be OFF, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><mn>0</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} = 0\,\mathrm{V}</annotation></semantics></math>.</p>
+</section>
+<section class="box example" id="example-20" aria-labelledby="example-20-t">
+<h4 class="unnumbered unlisted" id="example-20-t"><span class="num">Example 20</span> <span class="title">Half-wave rectifier with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}} = 1\,\mathrm{V}</annotation></semantics></math></span></h4>
+<div class="columns">
+<div class="column" style="width:54%;">
+<p>Consider a diode half-wave rectifier where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}}=1\,\mathrm{V}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow><annotation encoding="application/x-tex">R=1\,\mathrm{k\Omega }</annotation></semantics></math>. In this case the diode is clearly ON. Using the constant voltage drop approximation, we can estimate that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>≈</mo><mn>0.3</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} \approx 0.3\,\mathrm{V}</annotation></semantics></math>. A more precise estimate may be obtained using the small-signal model:</p>
+<p><span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mfrac><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>+</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi><mo>−</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub></mrow><mrow><mn>26</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi></mrow></mfrac><mo>+</mo><mfrac><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mrow><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow></mfrac><mo>−</mo><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo>⇒</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mrow><mn>26</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi></mrow></mfrac><mo>+</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow><mo>+</mo><mfrac><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>−</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><mrow><mn>26</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi></mrow></mfrac></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\frac{ v_{\mathrm{OUT}} + 0.7\,\mathrm{V} -  v_{\mathrm{IN}}}{26\,\mathrm{\Omega }} + \frac{ v_{\mathrm{OUT}}}{1\,\mathrm{k\Omega }} - 1\,\mathrm{mA} &amp;= 0 \\
+\Rightarrow  v_{\mathrm{OUT}}\left(\frac{1}{26\,\mathrm{\Omega }} + \frac{1}{1\,\mathrm{k\Omega }}\right) &amp;= 1\,\mathrm{mA} + \frac{ v_{\mathrm{IN}}-0.7\,\mathrm{V}}{26\,\mathrm{\Omega }}
+\end{aligned}</annotation></semantics></math></span></p>
+</div><div class="column" style="width:44%;">
+<figure class="here"><img src="figures/half_wave_rectifier_example.svg" alt="Half-wave rectifier with a linearized diode. Between vin and vout there are two parallel branches: a 1 milliampere current source pointing toward vout, and a 26 ohm resistor in series with a 0.7 volt source whose positive side faces vin. A 1 kilohm resistor connects vout to ground.">
+<figcaption>
+<span class="num">Figure 64.</span> Linearized model of half-wave rectifier.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>Now solving for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math>:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⇒</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>26</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi><mo>∥</mo><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>−</mo><mn>0.7</mn></mrow><mn>26</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mn>26</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi><mo>∥</mo><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Rightarrow  v_{\mathrm{OUT}} = \left(1\,\mathrm{mA}\right)\left(26\,\mathrm{\Omega } \parallel 1\,\mathrm{k\Omega }\right) + \frac{ v_{\mathrm{IN}}-0.7}{26}\left(26\,\mathrm{\Omega } \parallel 1\,\mathrm{k\Omega }\right)</annotation></semantics></math></span>
+Now notice that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>26</mn><mo>∥</mo><mn>1000</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>26</mn></mrow><annotation encoding="application/x-tex">\left(26 \parallel 1000\right) \approx 26</annotation></semantics></math> (try it). Then we can simplify the approximation:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≈</mo><mn>26</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">V</mi></mrow><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>−</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≈</mo><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo mathvariant="bold">−</mo><mn mathvariant="bold">𝟎.𝟔𝟕𝟒</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+ v_{\mathrm{OUT}} &amp;\approx 26\,\mathrm{mV} +  v_{\mathrm{IN}} - 0.7\,\mathrm{V} \\
+&amp; \approx \mathbf{ v_{\mathrm{IN}} - 0.674\,\mathrm{V}}.
+\end{aligned}</annotation></semantics></math></span>
+This provides a more accurate approximation when the resistor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> is large. In the case where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}} = 1\,\mathrm{V}</annotation></semantics></math>, we find that
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≈</mo><mn>0.326</mn><mi mathvariant="normal">V</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>i</mi><mi>D</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≈</mo><mn>326</mn><mrow><mi mathvariant="normal">μ</mi><mi mathvariant="normal">A</mi></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+ v_{\mathrm{OUT}} &amp;\approx 0.326\mathrm{V} \\
+i_D &amp; \approx 326 \mathrm{\mu A}
+\end{aligned}</annotation></semantics></math></span>
+For comparison, a numerical solution of the exponential model gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><mn>0.329</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} = 0.329\,\mathrm{V}</annotation></semantics></math>.</p>
+</section>
+<h3 id="resistor-diode-regulator">Resistor-diode regulator</h3>
+<figure class="margin"><img src="figures/diode_regulator.svg" alt="Single-diode regulator: vIN connects through a resistor to vOUT, and a diode conducts from vOUT to ground.">
+<figcaption>
+<span class="num">Figure 65.</span> Single-diode regulator circuit.
+</figcaption>
+</figure>
+<p>The regulator circuit is similar to the 1/2-wave rectifier, only it interchanges the positions of the diode and resistor. In this circuit, when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>&lt;</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}} &lt; 0.7\,\mathrm{V}</annotation></semantics></math>, the diode is either OFF or only weakly ON, so the current is close to zero. In that case, the voltage drop across <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> is nearly zero, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>≈</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} \approx  v_{\mathrm{IN}}</annotation></semantics></math>. When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>&gt;</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}} &gt; 0.7\,\mathrm{V}</annotation></semantics></math>, the diode is clearly ON. Using the constant voltage drop model, we find that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>≈</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} \approx 0.7\,\mathrm{V}</annotation></semantics></math>, so the waveform is “clipped” at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\,\mathrm{V}</annotation></semantics></math>.</p>
+<figure class="wide"><img src="figures/diode_regulator_signals.svg" alt="Graph of voltage against time. The input swings between 0 and 1 volt. The output follows the input at low voltages, but is clipped at about 0.7 volts near each peak.">
+<figcaption>
+<span class="num">Figure 66.</span> Behavior of the single-diode regulator circuit with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">R=100</annotation></semantics></math>. The results from SPICE simulation are more accurate than hand analysis.
+</figcaption>
+</figure>
+<p>A more accurate analysis is obtained using the linearized diode model. By applying the node-voltage method at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math>, we find that
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mfrac><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>−</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub></mrow><mi>R</mi></mfrac><mo>+</mo><mfrac><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>−</mo><mn>0.7</mn><mi mathvariant="normal">V</mi></mrow><mrow><mn>26</mn><mi mathvariant="normal">Ω</mi></mrow></mfrac><mo>+</mo><mn>1</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo>⇒</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mi>R</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mrow><mn>26</mn><mi mathvariant="normal">Ω</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mi>R</mi></mfrac><mo>+</mo><mfrac><mrow><mn>0.7</mn><mi mathvariant="normal">V</mi></mrow><mrow><mn>26</mn><mi mathvariant="normal">Ω</mi></mrow></mfrac><mo>−</mo><mn>1</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mi>R</mi></mfrac><mo>+</mo><mfrac><mrow><mn>0.674</mn><mi mathvariant="normal">V</mi></mrow><mrow><mn>26</mn><mi mathvariant="normal">Ω</mi></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo>⇒</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mfrac><mrow><mn>26</mn><mi mathvariant="normal">Ω</mi></mrow><mrow><mn>26</mn><mi mathvariant="normal">Ω</mi><mo>+</mo><mi>R</mi></mrow></mfrac><mo>+</mo><mn>0.674</mn><mi mathvariant="normal">V</mi><mfrac><mi>R</mi><mrow><mi>R</mi><mo>+</mo><mn>26</mn><mi mathvariant="normal">Ω</mi></mrow></mfrac></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\frac{ v_{\mathrm{OUT}}- v_{\mathrm{IN}}}{R} + \frac{ v_{\mathrm{OUT}} - 0.7\mathrm{V}}{26\mathrm{\Omega }} + 1\mathrm{mA} &amp;= 0 \\
+\Rightarrow  v_{\mathrm{OUT}}\left( \frac{1}{R} + \frac{1}{26\mathrm{\Omega }}\right) &amp;= \frac{ v_{\mathrm{IN}}}{R}  + \frac{0.7\mathrm{V}}{26\mathrm{\Omega }} - 1\mathrm{mA} \\
+&amp;= \frac{ v_{\mathrm{IN}}}{R}  + \frac{0.674\mathrm{V}}{26\mathrm{\Omega }} \\
+\Rightarrow  v_{\mathrm{OUT}} &amp;=  v_{\mathrm{IN}}\frac{26\mathrm{\Omega }}{26\mathrm{\Omega } + R} + 0.674\mathrm{V} \frac{R}{R + 26\mathrm{\Omega }}
+\end{aligned}</annotation></semantics></math></span></p>
+<figure class="margin"><img src="figures/diode_regulator_linearized_model.svg" alt="Linearized regulator: vIN connects through resistor R to vOUT. From vOUT to ground there are two parallel branches: a 26 ohm resistor in series with a 0.7 volt source, and a 1 milliampere current source pointing down.">
+<figcaption>
+<span class="num">Figure 67.</span> Linearized model of the single-diode regulator.
+</figcaption>
+</figure>
+<p>As the name implies, regulators are used to produce stable DC voltages. Ideally, a regulator should produce <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\,\mathrm{V}</annotation></semantics></math> regardless of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{IN}}</annotation></semantics></math> (so long as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>&gt;</mo><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}} &gt; 0.7\,\mathrm{V}</annotation></semantics></math>). The preceding analysis revealed a slight dependency between <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{IN}}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math>:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><mi mathvariant="normal">Δ</mi><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>26</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi></mrow><mrow><mi>R</mi><mo>+</mo><mn>26</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta  v_{\mathrm{OUT}} = \Delta v_{\mathrm{IN}} \left(\frac{26\,\mathrm{\Omega }}{R+26\,\mathrm{\Omega }}\right).</annotation></semantics></math></span>
+In practice, the residual <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Delta v_{\mathrm{OUT}}</annotation></semantics></math> signal can introduce interference into the circuits that are interfaced with the regulator. According to this analysis, the regulation works best when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> is large.</p>
+<h3 id="peak-rectifier">Peak rectifier</h3>
+<p>The peak rectifier (or peak detector) circuit is like a rectifier that uses a capacitor in place of the resistor. This circuit can be interpreted as an <strong>integrating rectifier</strong>. Unlike the usual diode circuits, the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\,\mathrm{V}</annotation></semantics></math> approximation can be misleading when applied to the peak rectifier.</p>
+<figure class="margin"><img src="figures/peak_rectifier.svg" alt="Peak rectifier: a diode conducts from vIN to vOUT, and capacitor C connects vOUT to ground.">
+<figcaption>
+<span class="num">Figure 68.</span> Peak rectifier circuit.
+</figcaption>
+</figure>
+<p>This is because the capacitor integrates all of the current that passes through it:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mi>C</mi></mfrac><msubsup><mo>∫</mo><mn>0</mn><msub><mi>t</mi><mi>F</mi></msub></msubsup><msub><mi>i</mi><mi>D</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} = \frac{1}{C} \int_0^{t_F} i_D\left(t\right) dt.</annotation></semantics></math></span>
+When the diode is OFF, a small current still flows, and that current is steadily accumulated by the capacitor’s integrating behavior.</p>
+<p>Consider the output from a SPICE simulation where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">F</mi></mrow></mrow><annotation encoding="application/x-tex">C=1\,\mathrm{nF}</annotation></semantics></math>, shown below. In this simulation, we can see that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math> rises initially to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.263</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.263\,\mathrm{V}</annotation></semantics></math>, which is approximately <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>−</mo><mn>0.437</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}} - 0.437\,\mathrm{V}</annotation></semantics></math>. Clearly the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\,\mathrm{V}</annotation></semantics></math> model is not working.</p>
+<figure class="wide"><img src="figures/peak_rectifier_signals.svg" alt="Graph of voltage against time for a sine-wave input with a 0.7 volt amplitude. The output rises to about 0.34 volts during the first peak, and then climbs by a small step at each later peak, reaching about 0.37 volts after five cycles.">
+<figcaption>
+<span class="num">Figure 69.</span> Behavior of the peak rectifier circuit.
+</figcaption>
+</figure>
+<p>To understand why the 0.7 V model is inaccurate for this circuit, we may examine the diode current, shown in the figure below. Although the current never exceeds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">μ</mi><mi mathvariant="normal">A</mi></mrow></mrow><annotation encoding="application/x-tex">1\,\mathrm{\mu A}</annotation></semantics></math>, the small pulses are sufficient to charge <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>.</p>
+<figure class="wide"><img src="figures/peak_detector_current.svg" alt="Graph of capacitor current against time. There is a large pulse of about 30 nanoamperes at the first input peak, followed by much smaller pulses, about 2 nanoamperes and shrinking, at each later peak.">
+<figcaption>
+<span class="num">Figure 70.</span> Current delivered into the capacitor in the peak detector circuit.
+</figcaption>
+</figure>
+<p>In each cycle of the input waveform, the peak current gets smaller, so the output waveform marches in smaller and smaller steps toward the peak value of the input voltage. Given enough time, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math> will eventually rise very close to the actual peak. This effect can be used to create AC-to-DC converters.</p>
+<h3 id="envelope-detector">Envelope detector</h3>
+<p>The peak detector circuit can be used in a variety of applications for instrumentation and communication. In these applications, we usually want to detect the <strong>envelope</strong> of some waveform, which requires that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math> be allowed to drop when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{IN}}</annotation></semantics></math> decreases. This is accomplished by adding a resistor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> in parallel with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>, resulting in an <em>envelope detector</em>:</p>
+<figure class="margin"><img src="figures/envelope_detector.svg" alt="Envelope detector: a diode conducts from vIN to vOUT. Capacitor C and resistor R are connected in parallel from vOUT to ground.">
+<figcaption>
+<span class="num">Figure 71.</span> Envelope detector circuit.
+</figcaption>
+</figure>
+<p>An example SPICE simulation result is shown in the plot below. This simulation used the following values:</p>
+<p><span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>C</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>10</mn><mrow><mi mathvariant="normal">μ</mi><mi mathvariant="normal">F</mi></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>R</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>10</mn><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>f</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>10</mn><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">z</mi></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+C &amp;= 10\mathrm{\mu F} \\
+R &amp;= 10\mathrm{k\Omega } \\
+f &amp;= 10\mathrm{Hz}
+\end{aligned}</annotation></semantics></math></span></p>
+<p>In this circuit, the diode is able to rapidly charge the capacitor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>, which is then slowly discharged by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>.</p>
+<figure class="wide"><img src="figures/envelope_detector_signals.svg" alt="Graph of voltage against time. The input is a burst of oscillation that starts at about 4 volts and dies away. The output jumps to about 3.4 volts at the first peak, then decays smoothly to zero along the envelope of the burst.">
+<figcaption>
+<span class="num">Figure 72.</span> Behavior of the envelope detector circuit.
+</figcaption>
+</figure>
+<p>When the diode is OFF, the output waveform is described by the standard <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">RC</annotation></semantics></math> discharge equation <span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">k</mi></mrow></msub><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub></mrow><mrow><mi>R</mi><mi>C</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}\left(t\right) = v_{\mathrm{peak}} \exp\left(-\frac{t-t_0}{RC}\right),</annotation></semantics></math></span> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>0</mn></msub><annotation encoding="application/x-tex">t_0</annotation></semantics></math> is the time when the diode turns OFF.</p>
+<div class="fullwidth">
+<figure class="netlist" id="netlist:envelope-detector"><figcaption>Netlist 1. envelope_detector.sp <a href="netlists/envelope_detector.sp" download>Download<span class="sr"> envelope_detector.sp</span></a></figcaption><pre tabindex="0"><code>* envelope detector circuit
+
+* Generic diode model:
+.model diode d(Is=2.0298e-15, n=1)
+
+* The input is a damped 10Hz sine wave that
+* looks like an impulse:
+Vin 1 0 SIN(0 5 10 0.25 8)
+
+* Peak detector circuit:
+D1 1 2 diode
+C1 2 0 10uF
+R1 2 0 10k
+
+* Transient simulation:
+.tran 1m 1.5
+
+.end
+</code></pre></figure>
+</div>
+<h3 id="full-wave-bridge-rectifier">Full-Wave Bridge Rectifier</h3>
+<p>A bridge rectifier circuit, shown below, provides <strong>full-wave</strong> rectification. Node names in the figure are indicated in blue, corresponding to the example SPICE description.</p>
+<figure class="wide"><img src="figures/diode_bridge_rectifier.svg" alt="Bridge rectifier: four diodes arranged in a diamond, with an AC source vIN between the top node &quot;inp&quot; and the bottom node &quot;inn&quot;, and a load between the right node &quot;out&quot; and the left node &quot;gnd&quot;.">
+<figcaption>
+<span class="num">Figure 73.</span> Full wave bridge rectifier circuit.
+</figcaption>
+<details><summary>Details of figure 73</summary>
+<p>D1 conducts from gnd to inp. D2 conducts from inp to out. D3 conducts from gnd to inn. D4 conducts from inn to out.</p>
+<p>The output voltage vOUT is measured from out to gnd, and gnd is the circuit’s ground.</p>
+</details>
+</figure>
+<p>For the case when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}} &gt; 0</annotation></semantics></math>, we see that the most positive potential appears at the anode of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math>. Based on this, we may predict that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math> is ON while <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math> is OFF. Since the most negative potential appears at the anode of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>4</mn></msub><annotation encoding="application/x-tex">D_4</annotation></semantics></math>, we may conclude that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>4</mn></msub><annotation encoding="application/x-tex">D_4</annotation></semantics></math> is OFF. Based on this reasoning, we infer that the current flows in a zig-zag through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math>, then the load, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>3</mn></msub><annotation encoding="application/x-tex">D_3</annotation></semantics></math>. The potential appearing across the load is
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>≈</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>−</mo><mn>1.4</mn><mi mathvariant="normal">V</mi><mi>.</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} \approx  v_{\mathrm{IN}} - 1.4\mathrm{V}.</annotation></semantics></math></span></p>
+<p>For the case when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}} &lt; 0</annotation></semantics></math>, the most positive potential appears at the anode of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>4</mn></msub><annotation encoding="application/x-tex">D_4</annotation></semantics></math>, and the most negative potential appears at the cathode of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math>. We may conclude that the current flows in a zig-zag through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>4</mn></msub><annotation encoding="application/x-tex">D_4</annotation></semantics></math>, then the load, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math>. In this case the potential appearing across the load is
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>≈</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>−</mo><mn>1.4</mn><mi mathvariant="normal">V</mi><mi>.</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} \approx \left|  v_{\mathrm{IN}} \right| - 1.4\mathrm{V}.</annotation></semantics></math></span></p>
+<p>The bridge arrangement ensures that the <strong>polarity across the load is always oriented right-to-left, regardless of the input polarity.</strong></p>
+<figure class="wide"><img src="figures/diode_bridge_rectifier_positive.svg" alt="Current path in the bridge rectifier when the input is positive: from inp through D2 to out, through the load from right to left to gnd, and through D3 to inn.">
+<figcaption>
+<span class="num">Figure 74.</span> Flow of current when input polarity is positive.
+</figcaption>
+</figure>
+<figure class="wide"><img src="figures/diode_bridge_rectifier_negative.svg" alt="Current path in the bridge rectifier when the input is negative: from inn through D4 to out, through the load from right to left to gnd, and through D1 to inp.">
+<figcaption>
+<span class="num">Figure 75.</span> Flow of current when input polarity is negative.
+</figcaption>
+</figure>
+<figure class="wide"><img src="figures/diode_bridge_rectifier_signals.svg" alt="Graph of voltage against time. The input is a sine wave with a 10 volt amplitude. The output has a positive hump for every half cycle of the input, with peaks of about 8.6 volts, and stays at zero briefly at each zero crossing.">
+<figcaption>
+<span class="num">Figure 76.</span> Bridge rectifier circuit behavior.
+</figcaption>
+</figure>
+<div class="fullwidth">
+<figure class="netlist" id="netlist:bridge-rectifier"><figcaption>Netlist 2. bridge_rectifier.sp <a href="netlists/bridge_rectifier.sp" download>Download<span class="sr"> bridge_rectifier.sp</span></a></figcaption><pre tabindex="0"><code>* bridge rectifier circuit
+
+* Generic diode model:
+.model diode d(Is=2.0298e-15, n=1)
+
+* The input is a 120Hz sine wave:
+Vin inp inn SIN(0 10 120)
+
+* Bridge rectifier:
+D1 gnd inp diode
+D2 inp out diode
+D3 gnd inn diode
+D4 inn out diode
+
+* Load resistor:
+Rload out gnd 1k
+
+* Transient simulation:
+.tran .1m 0.02
+
+.end
+</code></pre></figure>
+</div>
+<h3 id="multi-diode-voltage-regulators">Multi-Diode Voltage Regulators</h3>
+<p>We previously considered a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.7</mn><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.7\mathrm{V}</annotation></semantics></math> regulator circuit. We can extend this concept to produce other regulated voltages by connecting multiple diodes in series. For example, we may connect four diodes in series to create a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.8</mn><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">2.8\mathrm{V}</annotation></semantics></math> regulator circuit:</p>
+<figure class="margin"><img src="figures/four_diode_regulator.svg" alt="Four-diode regulator: the supply VDD connects through resistor R to vOUT, and four diodes in series conduct from vOUT to ground.">
+<figcaption>
+<span class="num">Figure 77.</span> A four-diode voltage regulator.
+</figcaption>
+</figure>
+<p>The regulator is able to reject ripple waveforms that appear in the supply voltage, however the rejection is not perfect. A close inspection reveals that a small ripple is injected into <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math>.
+The regulator’s quality is measured by the amount of ripple that appears in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math>. More precisely, we want to know the ratio of output ripple amplitude to input ripple amplitude. This quantity is called the <strong>line regulation</strong>, defined as
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>R</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub></mrow><mrow><mi mathvariant="normal">Δ</mi><msub><mi>V</mi><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">D</mi></mrow></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">LR = \frac{\Delta  v_{\mathrm{OUT}}}{\Delta V_{\mathrm{DD}}}</annotation></semantics></math></span>
+To predict this, we must calculate the <strong>small-signal</strong> gain of AC signals that are transferred from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex"> v_{{\mathrm{in}}}</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex"> v_{{\mathrm{out}}}</annotation></semantics></math>. We previously introduced a <strong>small-signal diode model</strong> that allows each diode to be replaced by a linear approximation. Now we introduce the concept of an <strong>AC equivalent circuit</strong> which we can use to analyze the non-DC behavior.</p>
+<figure class="margin"><img src="figures/four_diode_regulator_ac_model.svg" alt="Small-signal model of the four-diode regulator: vdd connects through R to vout, and four resistors rd in series connect vout to ground.">
+<figcaption>
+<span class="num">Figure 78.</span> Small-signal equivalent circuit model of the four-diode 2.8 V regulator.
+</figcaption>
+</figure>
+<p>To derive the AC equivalent circuit, we follow this procedure:
+1. To obtain the linear circuit approximation, replace all non-linear devices (e.g. diodes) with their linearized companion models, as in previous examples.
+2. To obtain the AC equivalent circuit, <strong>set all independent DC sources to zero</strong>. This means that independent current sources are replaced by open-circuits, and independent voltage sources are replaced by short-circuits.</p>
+<p>After obtaining the AC equivalent circuit, we use all-lower-case notation to indicate the ripple waveforms <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex"> v_{{\mathrm{in}}}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>d</mi><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">v_{dd}</annotation></semantics></math>. Using the AC equivalent circuit, we can solve for the line regulation as the ratio of these small signals:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>R</mi><mo>≈</mo><mfrac><msub><mi>v</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><msub><mi>v</mi><mrow><mi>d</mi><mi>d</mi></mrow></msub></mfrac></mrow><annotation encoding="application/x-tex">LR \approx \frac{ v_{{\mathrm{out}}}}{v_{dd}}</annotation></semantics></math></span></p>
+<div class="marginnote" role="note">
+<p><strong>Reminder</strong></p>
+<p>The lower-case signal <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex"> v_{{\mathrm{out}}} \left(t\right)</annotation></semantics></math> represents the small ripple signal appearing in the output. The all-upper-case notation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> V_{{\mathrm{OUT}}}</annotation></semantics></math> is used to represent the DC (average) value. The actual physical signal is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>V</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>+</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}\left(t\right) = V_{\mathrm{OUT}} +  v_{{\mathrm{out}}}\left(t\right).</annotation></semantics></math></p>
+</div>
+<section class="box example" id="example-21" aria-labelledby="example-21-t">
+<h4 class="unnumbered unlisted" id="example-21-t"><span class="num">Example 21</span> <span class="title">Four-diode voltage regulator design</span></h4>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>=</mo><mn>10</mn><mi mathvariant="normal">V</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mi mathvariant="normal">V</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex"> v_{\mathrm{IN}} = 10\mathrm{V} + \left(0.5\mathrm{V}\right)\sin\left( 2\pi f t\right).</annotation></semantics></math> Find <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> to get an average current of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mrow><annotation encoding="application/x-tex">1\mathrm{mA}</annotation></semantics></math>, resulting in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><mn>2.8</mn><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex"> V_{{\mathrm{OUT}}}=2.8\mathrm{V}</annotation></semantics></math>.
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mn>1</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow><mo>=</mo><mi>I</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>−</mo><msub><mi>V</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub></mrow><mi>R</mi></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo>⇒</mo><mi>R</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>−</mo><msub><mi>V</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub></mrow><mi>I</mi></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>7.2</mn><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">Ω</mi></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+1\mathrm{mA} = I &amp;= \frac{ V_{{\mathrm{IN}}}- V_{{\mathrm{OUT}}}}{R} \\
+\Rightarrow R &amp;= \frac{ V_{{\mathrm{IN}}} -  V_{{\mathrm{OUT}}}}{I} \\
+&amp;= 7.2\mathrm{k\Omega }
+\end{aligned}</annotation></semantics></math></span></p>
+<p>The behavior of this circuit is investigated using SPICE simulation. The results shown below include a supply ripple with zero-to-peak amplitude of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.5\mathrm{V}</annotation></semantics></math> at 120Hz. From SPICE simulations, we see that the actual output voltage is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.7863</mn><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">2.7863\mathrm{V}</annotation></semantics></math>, which is slightly less than the intended value. The peak-to-peak ripple is also found to be <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14.158</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">14.158\mathrm{mV}</annotation></semantics></math>, corresponding to a zero-to-peak amplitude of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7.08</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">7.08\mathrm{mV}</annotation></semantics></math>.</p>
+<p>By using the small-signal model, we can obtain a reasonable estimate of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex"> v_{{\mathrm{out}}}</annotation></semantics></math>, the small ripple waveform that is superimposed on the regulator’s output:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>v</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mi mathvariant="normal">V</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>v</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mfrac><mrow><mn>4</mn><msub><mi>r</mi><mi>d</mi></msub></mrow><mrow><mi>R</mi><mo>+</mo><mn>4</mn><msub><mi>r</mi><mi>d</mi></msub></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>104</mn><mrow><mn>7200</mn><mo>+</mo><mn>104</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.014239</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>7.12</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">V</mi></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+ v_{{\mathrm{in}}} &amp;= \left(0.5\mathrm{V}\right)\sin\left( 2\pi f t\right) \\
+ v_{{\mathrm{out}}} &amp;=  v_{{\mathrm{in}}} \frac{4r_d}{R + 4r_d} \\
+&amp;=  v_{{\mathrm{in}}} \left( \frac{104}{7200 + 104} \right) \\
+&amp;=  v_{{\mathrm{in}}} \left( 0.014239 \right) \\
+&amp;= \left(7.12\mathrm{mV}\right)\sin\left( 2\pi f t\right)
+\end{aligned}</annotation></semantics></math></span>
+This is very close to the simulated zero-to-peak amplitude of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7.08</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">7.08\mathrm{mV}</annotation></semantics></math>.</p>
+<p>Then the line regulation is
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>L</mi><mi>R</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><msub><mi>v</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><msub><mi>v</mi><mrow><mi>d</mi><mi>d</mi></mrow></msub></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mn>7.12</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">V</mi></mrow></mrow><mrow><mn>500</mn><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">V</mi></mrow></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0.014239</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>1.4239</mn><mi>%</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+LR &amp;= \frac{ v_{{\mathrm{out}}}}{v_{dd}} \\
+&amp;= \frac{7.12\mathrm{mV}}{500\mathrm{mV}} \\
+&amp;= 0.014239 \\
+&amp;= 1.4239\%
+\end{aligned}</annotation></semantics></math></span></p>
+</section>
+<div class="fullwidth">
+<figure class="netlist"><figcaption>Netlist 3. regulator.sp <a href="netlists/regulator.sp" download>Download<span class="sr"> regulator.sp</span></a></figcaption><pre tabindex="0"><code>* 2.8V regulator circuit
+
+* Generic diode model:
+.model diode d(Is=2.0298e-15, n=1)
+
+* The input is a 120Hz sine wave with a 10V offset.
+* The supply ripple amplitude is 0.5V
+Vin 1 0 SIN(10 0.5 120)
+
+* Regulator circuit
+* The output is at node 2
+R1 1 2 7.2k
+D1 2 3 diode
+D2 3 4 diode
+D3 4 5 diode
+D4 5 0 diode
+
+* Transient simulation:
+.tran .1m 0.02
+
+.end
+</code></pre></figure>
+</div>
+<figure class="wide"><img src="figures/four_diode_regulator_signals.svg" alt="Graph of voltage against time. The input varies between 9.5 and 10.5 volts at 120 hertz. The output is nearly constant at about 2.8 volts.">
+<figcaption>
+<span class="num">Figure 79.</span> Behavior of the four-diode regulator from SPICE simulation.
+</figcaption>
+</figure>
+<figure class="wide"><img src="figures/four_diode_regulator_zoomed_signals.svg" alt="Zoomed graph of the regulator output against time. The output is a small ripple, about 14 millivolts from peak to peak, between approximately 2.778 and 2.793 volts.">
+<figcaption>
+<span class="num">Figure 80.</span> Zoomed view of the ripple voltage on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math>.
+</figcaption>
+</figure>
+<p>In general, for a diode circuit comprised on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> diodes with a <strong>DC bias current</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>D</mi></msub><annotation encoding="application/x-tex">I_D</annotation></semantics></math>, generated by a DC input voltage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><annotation encoding="application/x-tex"> V_{{\mathrm{IN}}}</annotation></semantics></math> and resistance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>, we can produce a regulated DC output voltage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><mi>N</mi><msub><mi>V</mi><mi>D</mi></msub></mrow><annotation encoding="application/x-tex"> V_{{\mathrm{OUT}}} = N V_D</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>D</mi></msub><annotation encoding="application/x-tex">v_D</annotation></semantics></math> is the individual diode voltage associated with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>D</mi></msub><annotation encoding="application/x-tex">I_D</annotation></semantics></math>. Then the line regulation is
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>L</mi><mi>R</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>N</mi><msub><mi>U</mi><mi>T</mi></msub><mi>/</mi><msub><mi>I</mi><mi>D</mi></msub></mrow><mrow><mi>R</mi><mo>+</mo><mi>N</mi><msub><mi>U</mi><mi>T</mi></msub><mi>/</mi><msub><mi>I</mi><mi>D</mi></msub></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>N</mi><msub><mi>U</mi><mi>T</mi></msub></mrow><mrow><mi>R</mi><msub><mi>I</mi><mi>D</mi></msub><mo>+</mo><mi>N</mi><msub><mi>U</mi><mi>T</mi></msub></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mi>N</mi><msub><mi>U</mi><mi>T</mi></msub></mrow><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>−</mo><msub><mi>V</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>+</mo><mi>N</mi><msub><mi>U</mi><mi>T</mi></msub></mrow></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+LR &amp;= \frac{NU_T/I_D}{R + NU_T/I_D} \\
+&amp;= \frac{NU_T}{R I_D + NU_T} \\
+&amp;= \frac{NU_T}{ V_{{\mathrm{IN}}} -  V_{{\mathrm{OUT}}} + NU_T}.
+\end{aligned}</annotation></semantics></math></span>
+The smaller we make this value, the better quality we will provide on the regulator output. Things that achieve good quality regulation include:</p>
+<ul>
+<li>A large voltage drop <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>I</mi><mi>D</mi></msub></mrow><annotation encoding="application/x-tex">RI_D</annotation></semantics></math>, i.e. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><annotation encoding="application/x-tex"> V_{{\mathrm{IN}}}</annotation></semantics></math> should be significantly greater than the regulated <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> V_{{\mathrm{OUT}}}</annotation></semantics></math>.</li>
+<li>A small number of diodes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>.</li>
+</ul>
+<section class="box example" id="example-22" aria-labelledby="example-22-t">
+<h4 class="unnumbered unlisted" id="example-22-t"><span class="num">Example 22</span> <span class="title">Two Diode Regulator with Op Amp Buffer</span></h4>
+<div class="columns">
+<div class="column" style="width:60%;">
+<p>Another approach is to use two diodes at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi></mrow></mrow><annotation encoding="application/x-tex">1\,\mathrm{mA}</annotation></semantics></math> to create a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.4</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">1.4\,\mathrm{V}</annotation></semantics></math> reference, which is then multiplied using a non-inverting op amp configuration to yield <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.8</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">2.8\,\mathrm{V}</annotation></semantics></math>.</p>
+<p>For this configuration, the line regulation is:
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>R</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>G</mi><mrow><mi>n</mi><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mfrac><mrow><mn>2</mn><msub><mi>U</mi><mi>T</mi></msub></mrow><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi><mo>−</mo><mn>1.4</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>2</mn><msub><mi>U</mi><mi>T</mi></msub></mrow></mfrac><mo>=</mo><mn>0.01202</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">V</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">LR = \left( G_{ni}\right) \frac{2U_T}{\left(10\,\mathrm{V} - 1.4\,\mathrm{V}\right) + 2U_T} = 0.01202\,\mathrm{V/V}.</annotation></semantics></math></span>
+So it appears that this solution is slightly better, although it may be affected by the tolerances on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>1</mn></msub><annotation encoding="application/x-tex">R_1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>2</mn></msub><annotation encoding="application/x-tex">R_2</annotation></semantics></math>, as well as the op amp’s input bias current and finite gain.</p>
+</div><div class="column" style="width:35%;">
+<figure class="here plain"><img src="figures/diode_opamp_regulator.svg" alt="Two-diode regulator with an op amp. The supply vDD connects through resistor R to a node, from which diodes D1 and D2 conduct in series to ground. That node drives the non-inverting input of an op amp. R1 connects the inverting input to ground, and R2 connects the inverting input to the output vOUT.">
+</figure>
+</div>
+</div>
+</section>
+<h3 id="precision-rectifier">Precision Rectifier</h3>
+<figure class="margin"><img src="figures/diode_precision_rectifier.svg" alt="Precision rectifier: vin drives the op amp's non-inverting input. The op amp's output, node va, connects through a diode to vout. A wire connects vout back to the inverting input, and resistor Rload connects vout to ground.">
+<figcaption>
+<span class="num">Figure 81.</span> Precision rectifier circuit with op amp feedback.
+</figcaption>
+</figure>
+<p>This circuit operates in two modes. When the diode is <strong>forward biased</strong>, it is a unity-gain follower. Note that in this configuration <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>D</mi></msub><annotation encoding="application/x-tex">v_D</annotation></semantics></math> can be very near zero, because little current is required to regulate the op amp’s inverting terminal.</p>
+<p>When the diode is <strong>reverse biased</strong>, the op amp is disconnected from the output node. Therefore it delivers no current to the load, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}=0</annotation></semantics></math>. Note that in this configuration, the op amp’s loop is open, which will cause <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>a</mi></msub><annotation encoding="application/x-tex">v_a</annotation></semantics></math> to <strong>rail</strong> negative. Because of this issue, this circuit is best used with a single-sided power supply.</p>
+<figure class="wide"><img src="figures/diode_precision_rectifier_signals.svg" alt="Graph of voltage against time. The input is a sine wave with a 4 volt amplitude. The output matches the input exactly when it is positive, and is zero when it is negative.">
+<figcaption>
+<span class="num">Figure 82.</span> SPICE simulation behavior of precision rectifier circuit.
+</figcaption>
+</figure>
+<div class="fullwidth">
+<figure class="netlist"><figcaption>Netlist 4. superdiode.sp <a href="netlists/superdiode.sp" download>Download<span class="sr"> superdiode.sp</span></a></figcaption><pre tabindex="0"><code>* super-diode precision rectifier simulation
+
+* Include model for 741 op amp:
+.include 741.sp
+
+* Generic diode model:
+.model diode d(Is=2.0298e-15, n=1)
+
+VIN 1 0 SIN(0 4 10)
+VDD 10 0 DC 10V
+
+* 741 instance
+* Pin order: v+ v- VR+ VR- vo
+X1 1 2 10 0 3 uA741
+
+D1 3 2 diode
+RL 2 0 1k
+
+.tran 1m 0.5
+
+.end
+
+
+</code></pre></figure>
+</div>
+<p>The superdiode netlist uses a SPICE model for the uA741 op amp. The model is provided by the vendor, and the usage is documented in the model file:</p>
+<div class="fullwidth">
+<figure class="netlist"><figcaption>Netlist 5. 741.sp (top lines showing port order) <a href="netlists/741.sp" download>Download<span class="sr"> 741.sp</span></a></figcaption><pre tabindex="0"><code>* SPICE model for uA741 op amp
+*
+* To use a subcircuit, the name must begin with 'X'.  For example:
+* X1 1 2 3 4 5 uA741
+*
+* connections:   non-inverting input
+*                |  inverting input
+*                |  |  positive power supply
+*                |  |  |  negative power supply
+*                |  |  |  |  output
+*                |  |  |  |  |
+.subckt uA741    1  2  3  4  5</code></pre></figure>
+</div>
+<h3 id="dc-restoration-clamped-capacitor">DC Restoration, Clamped Capacitor</h3>
+<figure class="margin"><img src="figures/diode_clamp_circuit.svg" alt="Clamped capacitor: capacitor C connects vIN to vOUT, and a diode conducts upward from ground to vOUT.">
+<figcaption>
+<span class="num">Figure 83.</span> Clamped capacitor circuit.
+</figcaption>
+</figure>
+<p>In this circuit the behavior depends on the capacitor’s charge <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>.
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><mo>+</mo><mfrac><mi>Q</mi><mi>C</mi></mfrac></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}} =  v_{\mathrm{IN}} + \frac{Q}{C}</annotation></semantics></math></span></p>
+<p>When the diode is <strong>forward biased</strong>, the capacitor is able to be charged via current flowing through the diode. When the diode is <strong>reverse biased</strong>, no current flows, so that capacitor <strong>holds</strong> its charge.</p>
+<p>To analyze the circuit, consider the initial condition <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q_0=0</annotation></semantics></math>, so that initially <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}= v_{\mathrm{IN}}</annotation></semantics></math>. Suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{IN}}</annotation></semantics></math> is initially zero, and increases above zero. Then the diode will stay reverse biased, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> doesn’t change.</p>
+<p>But if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{IN}}</annotation></semantics></math> decreases below zero, then the diode will begin to switch on. The capacitor will accumulate charge equal to
+<span class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><msub><mi>i</mi><mi>D</mi></msub><mi>d</mi><mi>τ</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><msub><mi>I</mi><mi>S</mi></msub><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>−</mi><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub></mrow><msub><mi>U</mi><mi>T</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>d</mi><mi>τ</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+Q\left(t\right) &amp;= \int_0^t i_D d\tau\\
+&amp;= \int_0^t I_S\exp\left( \frac{- v_{\mathrm{OUT}}}{U_T}\right) d\tau.
+\end{aligned}</annotation></semantics></math></span></p>
+<p>This current will be greater than zero as long as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}&lt;0</annotation></semantics></math>. Consequently, <strong>the capacitor will collect charge until <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}=0</annotation></semantics></math>.</strong> As a result of this process, the capacitor will store a voltage equal to the <strong>most negative value</strong> of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{IN}}</annotation></semantics></math>. The result is that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math> is a shifted version of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{IN}}</annotation></semantics></math>, such that its minimum value is equal to zero. This description applies to an ideal diode. A real diode carries very little current once its forward voltage falls below about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.6</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.6\,\mathrm{V}</annotation></semantics></math>, so in the simulation below the minimum value of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">U</mi><mi mathvariant="normal">T</mi></mrow></msub><annotation encoding="application/x-tex"> v_{\mathrm{OUT}}</annotation></semantics></math> settles about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.6</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">V</mi></mrow><annotation encoding="application/x-tex">0.6\,\mathrm{V}</annotation></semantics></math> below zero.</p>
+<figure class="wide"><img src="figures/diode_clamp_signals.svg" alt="Graph of voltage against time. The input is a sine wave between −2 and 2 volts. After the first cycle, the output has the same shape but is shifted up, so that it swings between about −0.6 and 3.4 volts.">
+<figcaption>
+<span class="num">Figure 84.</span> Behavior of DC restorer (clamped capacitor) circuit simulated in SPICE.
+</figcaption>
+</figure>
+<div class="fullwidth">
+<figure class="netlist"><figcaption>Netlist 6. dc_restorer.sp <a href="netlists/dc_restorer.sp" download>Download<span class="sr"> dc_restorer.sp</span></a></figcaption><pre tabindex="0"><code>* DC restoration circuit
+
+* Generic diode model:
+.model diode d(Is=2.0298e-15, n=1)
+
+* The input is a 10Hz sine wave:
+Vin 1 0 SIN(0 2 10)
+
+* Peak detector circuit:
+D1 0 2 diode
+C1 1 2 10uF
+
+* Transient simulation:
+.tran 1m 2
+
+.end
+</code></pre></figure>
+</div>
+</main>
+<footer>
+<nav aria-label="Previous and next chapter">
+<a rel="prev" href="opamps.html">Previous: Operational Amplifier Circuits</a>
+<a rel="next" href="memristors.html">Next: Memristors</a>
+</nav>
+<p>© Chris Winstead. Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>.
+<a href="index.html#accessibility">Accessibility</a></p>
+</footer>
+<script>
+// Equations, tables and netlists that are too wide for the screen scroll sideways.
+// Make those, and only those, reachable with the Tab key.
+function reach() {
+  document.querySelectorAll('.eq, .table, pre').forEach(function (e) {
+    if (e.scrollWidth > e.clientWidth + 1) e.tabIndex = 0; else e.removeAttribute('tabindex');
+  });
+}
+addEventListener('load', reach); addEventListener('resize', reach);
+</script>
+</body>
+</html>

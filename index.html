@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microelectronics</title>
+<meta name="author" content="Chris Winstead">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+<p class="book"><a href="index.html">Microelectronics</a></p>
+<nav aria-label="Chapters">
+<ul>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="opamps.html">2. Operational Amplifier Circuits</a></li>
+<li><a href="diodes.html">3. Diodes</a></li>
+<li><a href="memristors.html">4. Memristors</a></li>
+<li><a href="mosfets.html">5. MOSFETs</a></li>
+<li><a href="bjts.html">6. Bipolar Junction Transistors</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<h1>Microelectronics</h1>
+<p>Chris Winstead, Utah State University</p>
+<p>This textbook covers amplifier models, operational amplifiers,
+diodes, memristors, MOSFETs and bipolar junction transistors.</p>
+<h2 id="chapters">Chapters</h2>
+<ol>
+<li><a href="introduction.html">Introduction</a></li>
+<li><a href="opamps.html">Operational Amplifier Circuits</a></li>
+<li><a href="diodes.html">Diodes</a></li>
+<li><a href="memristors.html">Memristors</a></li>
+<li><a href="mosfets.html">MOSFETs</a></li>
+<li><a href="bjts.html">Bipolar Junction Transistors</a></li>
+</ol>
+<h2 id="getting-started">Getting started</h2>
+<p>For the homework, read <a href="getting_started.html">Getting started
+with Jupyter and Julia</a> first.</p>
+<h2 id="about-this-edition">About this edition</h2>
+<p>This web edition is the primary edition of the book. A <a
+href="electronics_book.pdf">PDF version</a> is available for printing
+and for reading offline. Figure, example and netlist numbers are the
+same in both.</p>
+<h2 id="accessibility">Accessibility</h2>
+<p>The web edition is written to meet the Web Content Accessibility
+Guidelines (WCAG) 2.1, level AA.</p>
+<ul>
+<li>Every figure has a text description. Complicated figures have a
+longer one, under “Details of figure”, that anyone can open.</li>
+<li>Equations are written in MathML, which screen readers can read aloud
+and explore. Most browsers can also enlarge them without loss of
+quality.</li>
+<li>Colors are never the only way to tell things apart in the text.</li>
+<li>The pages work with a keyboard, and can be enlarged to 400% without
+scrolling sideways, except for wide equations, tables and netlists.</li>
+</ul>
+<p>The PDF version is not tagged for screen readers. If you use a screen
+reader, please use the web edition.</p>
+<p>The EveryCircuit demonstrations are on a separate website that is not
+part of this book. If you cannot use one, or if you find any other
+barrier, please write to <a
+href="mailto:chris.winstead@usu.edu">chris.winstead@usu.edu</a>.</p>
+</main>
+<footer>
+<p>© Chris
+Winstead. Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>.
+<a href="index.html#accessibility">Accessibility</a></p>
+</footer>
+<script>
+// Equations, tables and netlists that are too wide for the screen scroll sideways.
+// Make those, and only those, reachable with the Tab key.
+function reach() {
+  document.querySelectorAll('.eq, .table, pre').forEach(function (e) {
+    if (e.scrollWidth > e.clientWidth + 1) e.tabIndex = 0; else e.removeAttribute('tabindex');
+  });
+}
+addEventListener('load', reach); addEventListener('resize', reach);
+</script>
+</body>
+</html>
